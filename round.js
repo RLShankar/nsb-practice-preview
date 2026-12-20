@@ -123,3 +123,16 @@ function next(round) {
 }
 
 const score = round => round.results.filter(r => r.outcome === 'correct').length;
+
+const OUTCOME_LABEL = { correct: 'Got it', missed: 'Missed', passed: 'Passed' };
+
+// Plain text for pasting into a message or notes. It holds no personal details.
+function resultsText(topicName, round, target) {
+  const total = round.questions.length;
+  const lines = round.questions.map((q, i) => {
+    const { outcome, choice } = round.results[i];
+    const chose = outcome === 'missed' && choice ? ` (chose ${choice})` : '';
+    return `${i + 1}. ${q.id}: ${OUTCOME_LABEL[outcome]}${chose}`;
+  });
+  return [`Space Drills: ${topicName}`, `Score ${score(round)}/${total}, target ${target}/${total}`, ...lines].join('\n');
+}

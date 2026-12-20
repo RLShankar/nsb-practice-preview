@@ -3,7 +3,6 @@
 // Screens for the space drills. Everything lives in memory: nothing is saved.
 
 const $ = id => document.getElementById(id);
-const OUTCOME_LABEL = { correct: 'Got it', missed: 'Missed', passed: 'Passed' };
 
 let topics = [];
 let topic  = null;
@@ -194,13 +193,16 @@ function showResults() {
   showScreen('results');
 }
 
-async function copyIds() {
-  const text = round.questions.map(q => q.id).join('\n');
+async function copyResults() {
+  const copiedRound = round;  // copying can finish late, after another round has started
+  const text = resultsText(topic.name, round, target);
   try {
     await navigator.clipboard.writeText(text);
+    if (round !== copiedRound) return;
     $('copy-note').textContent = 'Copied.';
   } catch {
-    $('copy-note').textContent = 'Could not copy automatically. Select the IDs below to copy them.';
+    if (round !== copiedRound) return;
+    $('copy-note').textContent = 'Could not copy automatically. Select the text below to copy it.';
     $('copy-text').value = text;
     $('copy-text').hidden = false;
     $('copy-text').select();
@@ -231,7 +233,7 @@ onTap('harder-round', () => {
 onTap('another-topic', showTopics);
 onTap('repeat-play', () => startRound(replayRound(topic.questions, seen, lastIds)));
 onTap('repeat-topics', showTopics);
-onTap('copy', copyIds);
+onTap('copy', copyResults);
 
 $('target-down').addEventListener('click', () => { target = Math.max(1, target - 1); showTarget(); });
 $('target-up').addEventListener('click', () => { target = Math.min(ROUND_SIZE, target + 1); showTarget(); });
