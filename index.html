@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Space Drills (Preview)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="drills.css">
+</head>
+<body>
+  <header class="top">
+    <span class="top-title">Space Drills</span>
+    <span class="preview">Preview</span>
+  </header>
+
+  <main>
+    <!-- Choose a topic -->
+    <section id="screen-topics" hidden>
+      <h1 tabindex="-1">Pick a topic</h1>
+      <p class="lead">Five questions from National Science Bowl rounds. Play solo, or have a coach read aloud.</p>
+      <div id="topic-list" class="stack"></div>
+      <div class="target">
+        <span id="target-label">Target</span>
+        <div class="stepper" role="group" aria-labelledby="target-label">
+          <button id="target-down" type="button" aria-label="Lower target">−</button>
+          <output id="target-value"></output>
+          <button id="target-up" type="button" aria-label="Raise target">+</button>
+        </div>
+      </div>
+      <p class="note">Nothing is saved. Reloading the page starts over.</p>
+    </section>
+
+    <!-- Not enough new questions left -->
+    <section id="screen-repeat" hidden>
+      <h1 tabindex="-1">Not enough new questions</h1>
+      <p id="repeat-text" class="lead"></p>
+      <div class="stack">
+        <button id="repeat-play" class="btn primary" type="button">Play with repeats</button>
+        <button id="repeat-topics" class="btn" type="button">Another topic</button>
+      </div>
+    </section>
+
+    <!-- Question -->
+    <section id="screen-question" hidden>
+      <div class="progress">
+        <span id="q-count"></span>
+        <button id="leave" class="link" type="button">Leave round</button>
+      </div>
+      <div id="leave-confirm" class="confirm" hidden>
+        <span>Leave this round? Its score will be lost.</span>
+        <div class="row">
+          <button id="leave-yes" class="btn" type="button">Leave</button>
+          <button id="leave-no" class="btn" type="button">Keep playing</button>
+        </div>
+      </div>
+
+      <h1 id="q-text" class="question" tabindex="-1"></h1>
+      <div id="q-options" class="stack"></div>
+      <p id="q-prompt" class="prompt">Say your answer first.</p>
+
+      <div id="q-answer" class="answer" aria-live="polite"></div>
+
+      <div id="before" class="stack">
+        <button id="show-answer" class="btn primary" type="button">Show answer</button>
+        <button id="pass" class="btn" type="button">Pass</button>
+      </div>
+      <div id="judging" class="row">
+        <button id="missed-it" class="btn judge missed" type="button" aria-pressed="false">Missed it</button>
+        <button id="got-it" class="btn judge correct" type="button" aria-pressed="false">Got it</button>
+      </div>
+      <button id="next" class="btn primary" type="button">Next</button>
+
+      <p class="qid">ID <span id="q-id"></span></p>
+    </section>
+
+    <!-- Results -->
+    <section id="screen-results" hidden>
+      <h1 id="r-score" class="score" tabindex="-1"></h1>
+      <p id="r-target" class="lead"></p>
+
+      <div class="stack">
+        <button id="another-round" class="btn primary" type="button">Another round</button>
+        <button id="harder-round" class="btn" type="button">Harder round</button>
+        <p id="harder-note" class="note"></p>
+        <button id="another-topic" class="btn" type="button">Another topic</button>
+      </div>
+
+      <div id="r-review-wrap">
+        <h2>To review</h2>
+        <div id="r-review" class="stack"></div>
+      </div>
+
+      <h2>Questions in this round</h2>
+      <ol id="r-ids" class="ids"></ol>
+      <button id="copy" class="btn" type="button">Copy IDs</button>
+      <p id="copy-note" class="note" role="status"></p>
+      <textarea id="copy-text" rows="5" readonly aria-label="Question IDs" hidden></textarea>
+    </section>
+
+    <p id="load-error" class="lead" hidden>The questions could not be loaded. Check your connection and reload the page.</p>
+  </main>
+
+  <footer>
+    Questions from the <a href="https://science.osti.gov/wdts/nsb" target="_blank" rel="noopener">U.S. Department of Energy National Science Bowl®</a>.
+    For educational use only.
+  </footer>
+
+  <script src="round.js"></script>
+  <script src="drills.js"></script>
+</body>
+</html>

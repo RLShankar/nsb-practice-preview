@@ -1,0 +1,563 @@
+{
+  "topics": [
+    {
+      "id": "stars",
+      "name": "Stars and stellar evolution",
+      "questions": [
+        {
+          "id": "2014-HS-Rd8-TU-5",
+          "difficulty": "easy",
+          "question": "The Sun’s energy is generated from the fusion of what element to form what other element?",
+          "options": null,
+          "answer": "HYDROGEN TO FORM HELIUM"
+        },
+        {
+          "id": "2015-HS-Rd1-TU-13",
+          "difficulty": "easy",
+          "question": "What force is primarily responsible for the collapse of molecular clouds into stars?",
+          "options": null,
+          "answer": "GRAVITY"
+        },
+        {
+          "id": "2020-HS-Rd8-TU-6",
+          "difficulty": "easy",
+          "question": "What type of cataclysmic [katah-KLIZ-mik] event created the Crab Nebula?",
+          "options": null,
+          "answer": "SUPERNOVA (ACCEPT: TYPE TWO SUPERNOVA)"
+        },
+        {
+          "id": "2016-HS-Rd12-BN-10",
+          "difficulty": "easy",
+          "question": "Which of the following main-sequence stars are the least massive?",
+          "options": {
+            "W": "Blue",
+            "X": "Red",
+            "Y": "Yellow",
+            "Z": "White"
+          },
+          "answer": "X) RED"
+        },
+        {
+          "id": "2019-Set14-HS-Rd11-TU-6",
+          "difficulty": "intermediate",
+          "question": "Where on the H-R diagram can one find red dwarf stars?",
+          "options": {
+            "W": "Top right",
+            "X": "Bottom right",
+            "Y": "Bottom left",
+            "Z": "Top left"
+          },
+          "answer": "X) BOTTOM RIGHT"
+        },
+        {
+          "id": "2022-HS-Rd14-BN-4",
+          "difficulty": "intermediate",
+          "question": "Place the following three phases in the stellar evolution of the Sun in chronological order: 1) T Tauri [tee-TOOR-ee]; 2) White dwarf; 3) Red giant.",
+          "options": null,
+          "answer": "1, 3, 2"
+        },
+        {
+          "id": "2019-Set14-HS-Rd14-TU-7",
+          "difficulty": "intermediate",
+          "question": "What type of sub-stellar object can fuse deuterium [doo-TEER-ee-um] but not hydrogen?",
+          "options": null,
+          "answer": "BROWN DWARF"
+        },
+        {
+          "id": "2015-HS-Rd13-TU-18",
+          "difficulty": "intermediate",
+          "question": "What type of nebula is formed as a star ejects ionized gas after its evolution through the asymptotic giant branch phase?",
+          "options": null,
+          "answer": "PLANETARY NEBULA"
+        },
+        {
+          "id": "2019-Set14-HS-Rd12-TU-17",
+          "difficulty": "intermediate",
+          "question": "Which of the following is the most likely next event in the evolution of Betelgeuse [BAY-tel-jews]?",
+          "options": {
+            "W": "Type one-A supernova",
+            "X": "Type two supernova",
+            "Y": "Classical nova",
+            "Z": "Formation of a planetary nebula"
+          },
+          "answer": "X) TYPE TWO SUPERNOVA"
+        },
+        {
+          "id": "2020-HS-Rd4-BN-19",
+          "difficulty": "intermediate",
+          "question": "When the Sun evolves from its current state to a red giant, which of the following represents the general direction that it will move on an H-R diagram?",
+          "options": {
+            "W": "Down and to the right",
+            "X": "Down and to the left",
+            "Y": "Up and to the left",
+            "Z": "Up and to the right"
+          },
+          "answer": "Z) UP AND TO THE RIGHT"
+        },
+        {
+          "id": "2013-HS-Rd17-TU-6",
+          "difficulty": "hard",
+          "question": "The helium flash occurs in what stage of stellar evolution?",
+          "options": {
+            "W": "Main sequence",
+            "X": "Subgiant branch",
+            "Y": "Asymptotic giant branch",
+            "Z": "Tip of the red giant branch"
+          },
+          "answer": "Z) TIP OF THE RED GIANT BRANCH"
+        },
+        {
+          "id": "2016-HS-Rd13-TU-18",
+          "difficulty": "hard",
+          "question": "What region of the H-R diagram, named after a Japanese astrophysicist, is occupied by protostars of fewer than 3 solar masses?",
+          "options": null,
+          "answer": "HAYASHI TRACK"
+        },
+        {
+          "id": "2017-HS-Rd4-BN-12",
+          "difficulty": "hard",
+          "question": "A star has five times the radius of the Sun, and the temperature in kelvins of its surface is twice that of the Sun. How many times as luminous as the Sun is it?",
+          "options": null,
+          "answer": "400"
+        },
+        {
+          "id": "2017-HS-Rd3-TU-13",
+          "difficulty": "hard",
+          "question": "Which of the following is NOT true regarding white dwarfs?",
+          "options": {
+            "W": "They shrink in radius as they get cooler",
+            "X": "They do not perform nuclear fusion",
+            "Y": "Their mass is mostly composed of carbon and oxygen",
+            "Z": "They can have atmospheres of helium"
+          },
+          "answer": "W) They shrink in radius as they get cooler"
+        },
+        {
+          "id": "2018-HS-Rd13-BN-9",
+          "difficulty": "hard",
+          "question": "Identify all of the following three statements that are true of neutron stars: 1) The paired neutron material can be considered a superfluid; 2) Neutron star crust contains degenerate electrons; 3) Neutron stars are supported by degeneracy pressure.",
+          "options": null,
+          "answer": "ALL"
+        }
+      ]
+    },
+    {
+      "id": "planets",
+      "name": "Planets and planetary systems",
+      "questions": [
+        {
+          "id": "2019-Set14-HS-Rd8-TU-8",
+          "difficulty": "easy",
+          "question": "Saturn's rings are primarily composed of what material?",
+          "options": {
+            "W": "Siliceous [sil-IH-shus] dust",
+            "X": "Ice",
+            "Y": "Metallic iron",
+            "Z": "Hydrogen gas"
+          },
+          "answer": "X) ICE"
+        },
+        {
+          "id": "2022-HS-Rd6-TU-16",
+          "difficulty": "easy",
+          "question": "What planet in our solar system has the shortest rotational period?",
+          "options": null,
+          "answer": "JUPITER"
+        },
+        {
+          "id": "2022-HS-Rd10-TU-8",
+          "difficulty": "easy",
+          "question": "Short-period comets originate beyond the orbit of Neptune in what region of the solar system?",
+          "options": null,
+          "answer": "KUIPER BELT"
+        },
+        {
+          "id": "2019-Set13-HS-Rd2-TU-11",
+          "difficulty": "easy",
+          "question": "What is the most abundant gas in Mars’ atmosphere?",
+          "options": null,
+          "answer": "CARBON DIOXIDE (ACCEPT: CO2)"
+        },
+        {
+          "id": "2021-HS-Rd7-TU-13",
+          "difficulty": "intermediate",
+          "question": "Triton's retrograde orbit provides the strongest evidence for which of the following hypotheses?",
+          "options": {
+            "W": "It has a deep subsurface ocean",
+            "X": "It generates an intrinsic magnetic field",
+            "Y": "It was a captured moon",
+            "Z": "It formed from a collision with another planet"
+          },
+          "answer": "Y) IT WAS A CAPTURED MOON"
+        },
+        {
+          "id": "2017-HS-Rd16-BN-14",
+          "difficulty": "intermediate",
+          "question": "What is the term for the minimum distance a satellite must orbit from a planetary body without being torn apart by tidal forces?",
+          "options": {
+            "W": "Tidal limit",
+            "X": "Roche limit",
+            "Y": "Ring minimum",
+            "Z": "Moon horizon"
+          },
+          "answer": "X) ROCHE LIMIT"
+        },
+        {
+          "id": "2020-HS-Rd5-TU-2",
+          "difficulty": "intermediate",
+          "question": "How many planets in our solar system have an average density less than that of water at STP?",
+          "options": null,
+          "answer": "1"
+        },
+        {
+          "id": "2018-HS-Rd15-BN-16",
+          "difficulty": "intermediate",
+          "question": "Place the following three Galilean satellites of Jupiter in increasing order of distance from Jupiter: 1) Europa; 2) Ganymede [GAN-ih-meed]; 3) Io [EYE-oh].",
+          "options": null,
+          "answer": "3, 1, 2"
+        },
+        {
+          "id": "2014-HS-Rd11-BN-14",
+          "difficulty": "intermediate",
+          "question": "What is the term for a large planet found in very close orbit to its host star?",
+          "options": null,
+          "answer": "HOT JUPITER"
+        },
+        {
+          "id": "2019-Set13-HS-Rd15-BN-3",
+          "difficulty": "intermediate",
+          "question": "A star is consistently observed to have a 1% dip in brightness lasting for 3 hours every 3 days. Which of the following is the best explanation of this phenomenon?",
+          "options": {
+            "W": "The star is an intrinsic variable",
+            "X": "The star is rotating",
+            "Y": "The star has an exoplanet",
+            "Z": "The observation is distorted by parallax"
+          },
+          "answer": "Y) THE STAR HAS AN EXOPLANET"
+        },
+        {
+          "id": "2013-HS-Rd15-BN-9",
+          "difficulty": "hard",
+          "question": "Radial velocity surveys are biased towards discovering which of the following kinds of exoplanets?",
+          "options": {
+            "W": "Face-on systems close to the Earth",
+            "X": "High albedo planets with large semi-major axes",
+            "Y": "Systems with large mass ratios that are close to the Earth",
+            "Z": "Edge-on systems with small semi-major axes"
+          },
+          "answer": "Z) EDGE-ON SYSTEMS WITH SMALL SEMI-MAJOR AXES"
+        },
+        {
+          "id": "2018-HS-Rd9-BN-7",
+          "difficulty": "hard",
+          "question": "You are observing a distant star with an orbiting planet whose orbital plane is perfectly oriented so you can observe the exoplanet’s transit in front of the star. In which of the following orientations will the star-planet system appear brightest?",
+          "options": {
+            "W": "When the planet is directly in front of the star",
+            "X": "When the planet is directly behind the star",
+            "Y": "Just after the planet transits in front of the star",
+            "Z": "Just before the planet transits behind the star"
+          },
+          "answer": "Z) JUST BEFORE THE PLANET TRANSITS BEHIND THE STAR"
+        },
+        {
+          "id": "2015-HS-Rd16-TU-13",
+          "difficulty": "hard",
+          "question": "What is the term for the theoretical boundary separating the regions of the solar nebula where terrestrial planets and gas giants form?",
+          "options": null,
+          "answer": "FROST LINE (ACCEPT: SNOW LINE, ICE LINE)"
+        },
+        {
+          "id": "2020-HS-Rd12-BN-7",
+          "difficulty": "hard",
+          "question": "The Kirkwood gaps are caused by orbital resonance with what planet?",
+          "options": null,
+          "answer": "JUPITER"
+        },
+        {
+          "id": "2020-HS-Rd5-BN-2",
+          "difficulty": "hard",
+          "question": "Many stony meteorites are composed of small silicate spheres. What are these spheres called?",
+          "options": null,
+          "answer": "CHONDRULES [KON-drools] (DO NOT ACCEPT: CHONDRITES)"
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "name": "Light and telescopes",
+      "questions": [
+        {
+          "id": "2019-Set14-HS-Rd9-TU-18",
+          "difficulty": "easy",
+          "question": "The Chandra [CHAN-drah] Observatory observes radiation in what region of the electromagnetic spectrum?",
+          "options": null,
+          "answer": "X-RAY"
+        },
+        {
+          "id": "2018-HS-Rd2-TU-6",
+          "difficulty": "easy",
+          "question": "What technique is employed by astronomers to study the ways in which matter interacts with or emits electromagnetic radiation?",
+          "options": null,
+          "answer": "SPECTROSCOPY"
+        },
+        {
+          "id": "2021-HS-Rd3-TU-16",
+          "difficulty": "easy",
+          "question": "Which of the following properties of a telescope determines its resolving power?",
+          "options": {
+            "W": "Objective focal length",
+            "X": "Eyepiece focal length",
+            "Y": "Lens index of refraction",
+            "Z": "Aperture [AP-ur-chur]"
+          },
+          "answer": "Z) APERTURE"
+        },
+        {
+          "id": "2013-HS-Rd3-TU-10",
+          "difficulty": "easy",
+          "question": "Most solar radiation is emitted in short wavelengths. Visible wavelengths fall in which of the following ranges in micrometers?",
+          "options": {
+            "W": "0.1 - 0.4",
+            "X": "0.4 - 0.7",
+            "Y": "0.7 - 1.0",
+            "Z": "1.0 - 1.3"
+          },
+          "answer": "X) 0.4 - 0.7"
+        },
+        {
+          "id": "2022-HS-Rd3-BN-13",
+          "difficulty": "intermediate",
+          "question": "If the diameter of a telescope is multiplied by 5, by what factor is its light-gathering power multiplied?",
+          "options": null,
+          "answer": "25"
+        },
+        {
+          "id": "2022-HS-Rd2-TU-11",
+          "difficulty": "intermediate",
+          "question": "Some exoplanets can be detected due to their effect on the motion of their parent star. These perturbations result in changes in the frequencies of emitted starlight due to what phenomenon?",
+          "options": null,
+          "answer": "DOPPLER EFFECT (ACCEPT: DOPPLER SHIFT)"
+        },
+        {
+          "id": "2017-HS-Rd17-TU-19",
+          "difficulty": "intermediate",
+          "question": "Unlike reflectors, refracting telescopes may require an additional lens to correct for what optical disturbance?",
+          "options": null,
+          "answer": "CHROMATIC ABERRATION"
+        },
+        {
+          "id": "2020-HS-Rd10-TU-20",
+          "difficulty": "intermediate",
+          "question": "In a telescope, the ratio of the focal length of the objective lens to that of the eyepiece quantifies what property of the telescope?",
+          "options": null,
+          "answer": "MAGNIFICATION"
+        },
+        {
+          "id": "2021-HS-Rd5-TU-15",
+          "difficulty": "intermediate",
+          "question": "How far, in parsecs, is a star with a parallax of 0.4 arcseconds?",
+          "options": null,
+          "answer": "2.5"
+        },
+        {
+          "id": "2022-HS-Rd10-BN-8",
+          "difficulty": "intermediate",
+          "question": "A star has a temperature of 2500 kelvins. Which of the following best categorizes the peak emission wavelength of the star?",
+          "options": {
+            "W": "Yellow light",
+            "X": "Orange light",
+            "Y": "Red light",
+            "Z": "Infrared light"
+          },
+          "answer": "Z) INFRARED LIGHT"
+        },
+        {
+          "id": "2021-HS-Rd5-BN-3",
+          "difficulty": "hard",
+          "question": "What kind of telescope requires nested mirrors to form a focused image?",
+          "options": {
+            "W": "Radio telescope",
+            "X": "Infrared telescope",
+            "Y": "Ultraviolet telescope",
+            "Z": "X-ray telescope"
+          },
+          "answer": "Z) X-RAY TELESCOPE"
+        },
+        {
+          "id": "2021-HS-Rd8-BN-6",
+          "difficulty": "hard",
+          "question": "The faintest objects you can see with your eyes have a magnitude of 6. If a telescope has a diameter 1000 times that of your eye, what is the magnitude of the faintest object you can see with this telescope?",
+          "options": null,
+          "answer": "21"
+        },
+        {
+          "id": "2022-HS-Rd12-TU-8",
+          "difficulty": "hard",
+          "question": "What is the term for the phenomenon by which a magnetic field can broaden spectral lines?",
+          "options": null,
+          "answer": "ZEEMAN EFFECT"
+        },
+        {
+          "id": "2017-HS-Rd6-TU-21",
+          "difficulty": "hard",
+          "question": "What is the general term for the data-gathering technique by which the measurements of several smaller telescopes are superimposed to create a higher-resolution and more detailed image?",
+          "options": null,
+          "answer": "INTERFEROMETRY"
+        },
+        {
+          "id": "2012-Set6-HS-Rd13-TU-4",
+          "difficulty": "hard",
+          "question": "Which of the following best describes the absorption characteristics of dust in the interstellar medium?",
+          "options": {
+            "W": "Its effects are strongest in radio wavelengths",
+            "X": "It absorbs light at all wavelengths with about the same efficiency",
+            "Y": "It preferentially absorbs optical light at redder wavelengths",
+            "Z": "It preferentially absorbs optical light at bluer wavelengths"
+          },
+          "answer": "Z) IT PREFERENTIALLY ABSORBS OPTICAL LIGHT AT BLUER WAVELENGTHS"
+        }
+      ]
+    },
+    {
+      "id": "galaxies",
+      "name": "Galaxies and cosmology",
+      "questions": [
+        {
+          "id": "2020-HS-Rd2-TU-9",
+          "difficulty": "easy",
+          "question": "What law of astronomy states that the farther a galaxy is away from us, the faster it is traveling away from us?",
+          "options": null,
+          "answer": "HUBBLE’S LAW"
+        },
+        {
+          "id": "2014-HS-Rd8-BN-11",
+          "difficulty": "easy",
+          "question": "The red shift in the spectral lines reaching us from other galaxies implies that these galaxies are which of the following?",
+          "options": {
+            "W": "In rapid rotation",
+            "X": "Moving farther apart from one another",
+            "Y": "Predominantly of red giants",
+            "Z": "Moving closer to one another"
+          },
+          "answer": "X) MOVING FARTHER APART FROM ONE ANOTHER"
+        },
+        {
+          "id": "2015-HS-Rd5-TU-15",
+          "difficulty": "easy",
+          "question": "Remnants of the energy released by the Big Bang are now distributed across the Universe as which of the following?",
+          "options": {
+            "W": "X-rays",
+            "X": "Ultraviolet",
+            "Y": "Infrared",
+            "Z": "Microwaves"
+          },
+          "answer": "Z) MICROWAVES"
+        },
+        {
+          "id": "2020-HS-Rd13-TU-3",
+          "difficulty": "easy",
+          "question": "What are the two largest galaxies in the Local Group?",
+          "options": null,
+          "answer": "MILKY WAY AND ANDROMEDA"
+        },
+        {
+          "id": "2014-HS-Rd11-BN-5",
+          "difficulty": "intermediate",
+          "question": "What is the currently most accepted hypothesis for the observed acceleration of the expansion of the universe?",
+          "options": null,
+          "answer": "DARK ENERGY"
+        },
+        {
+          "id": "2022-HS-Rd1-TU-9",
+          "difficulty": "intermediate",
+          "question": "The galactic center of the Milky Way is in what constellation?",
+          "options": null,
+          "answer": "SAGITTARIUS"
+        },
+        {
+          "id": "2021-HS-Rd9-TU-17",
+          "difficulty": "intermediate",
+          "question": "Which of the following events is thought to be the main reason for the development of starburst galaxies?",
+          "options": {
+            "W": "Hypernova",
+            "X": "Black hole collision",
+            "Y": "Galaxy merger",
+            "Z": "Activation of the galactic nucleus"
+          },
+          "answer": "Y) GALAXY MERGER"
+        },
+        {
+          "id": "2018-HS-Rd10-TU-21",
+          "difficulty": "intermediate",
+          "question": "If a newly-discovered elliptical galaxy appears to be spherical, what Hubble classification will be given to it?",
+          "options": null,
+          "answer": "E-ZERO"
+        },
+        {
+          "id": "2021-HS-Rd4-BN-5",
+          "difficulty": "intermediate",
+          "question": "Identify all of the following three types of galaxies that are expected to have substantial ongoing star formation: 1) Elliptical; 2) Spiral; 3) Irregular.",
+          "options": null,
+          "answer": "2, 3"
+        },
+        {
+          "id": "2019-Set14-HS-Rd12-BN-7",
+          "difficulty": "intermediate",
+          "question": "Which of the following best describes why an active galaxy could become a normal galaxy?",
+          "options": {
+            "W": "It stops rotating",
+            "X": "Star-formation ceases in the central bulge",
+            "Y": "The supermassive black hole runs out of fuel",
+            "Z": "It collides with another galaxy"
+          },
+          "answer": "Y) THE SUPERMASSIVE BLACK HOLE RUNS OUT OF FUEL"
+        },
+        {
+          "id": "2013-HS-Rd16-BN-17",
+          "difficulty": "hard",
+          "question": "Arrange the following four Big Bang events in chronological order: 1) nucleosynthesis, 2) reionization, 3) recombination, 4) inflation.",
+          "options": null,
+          "answer": "4, 1, 3, 2 (ACCEPT: INFLATION, NUCLEOSYNTHESIS, RECOMBINATION, REIONIZATION)"
+        },
+        {
+          "id": "2021-HS-Rd6-TU-8",
+          "difficulty": "hard",
+          "question": "The universe became transparent to light closest to which of the following temperatures in kelvins?",
+          "options": {
+            "W": "300,000",
+            "X": "30,000",
+            "Y": "3,000",
+            "Z": "300"
+          },
+          "answer": "Y) 3,000"
+        },
+        {
+          "id": "2014-HS-Rd17-BN-15",
+          "difficulty": "hard",
+          "question": "In the unified model of active galactic nuclei (AGN), what is the most important variable that determines what class of AGN is observed?",
+          "options": {
+            "W": "Orientation angle",
+            "X": "Metallicity",
+            "Y": "Supermassive black hole age",
+            "Z": "Galaxy type"
+          },
+          "answer": "W) ORIENTATION ANGLE"
+        },
+        {
+          "id": "2020-HS-Rd12-BN-20",
+          "difficulty": "hard",
+          "question": "Sometimes called the Local Supercluster, by what other name is the supercluster containing the Milky Way known?",
+          "options": null,
+          "answer": "VIRGO SUPERCLUSTER (ACCEPT: LANIAKEA SUPERCLUSTER)"
+        },
+        {
+          "id": "2019-Set14-HS-Rd8-TU-19",
+          "difficulty": "hard",
+          "question": "What quantity did Einstein add to his general theory of relativity to \"hold back\" universal expansion?",
+          "options": null,
+          "answer": "COSMOLOGICAL CONSTANT (ACCEPT: LAMBDA, VACUUM ENERGY)"
+        }
+      ]
+    }
+  ]
+}
