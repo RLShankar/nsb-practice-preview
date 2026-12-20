@@ -5,6 +5,7 @@
 const $ = id => document.getElementById(id);
 
 let topics = [];
+let release = '';       // version label of questions.json
 let topic  = null;
 let round  = null;
 let target = 4;
@@ -68,7 +69,8 @@ function showTarget() {
 
 function startStandard() {
   const questions = standardRound(topic.questions, seen);
-  if (questions) startRound(questions);
+  const type = unseenCount(topic) === topic.questions.length ? 'Initial' : 'Another';
+  if (questions) startRound(questions, type);
   else showRepeatChoice();
 }
 
@@ -81,8 +83,8 @@ function showRepeatChoice() {
   showScreen('repeat');
 }
 
-function startRound(questions) {
-  round = newRound(questions);
+function startRound(questions, type) {
+  round = newRound(questions, type);
   lastIds = questions.map(q => q.id);
   showQuestion();
 }
@@ -195,7 +197,7 @@ function showResults() {
 
 async function copyResults() {
   const copiedRound = round;  // copying can finish late, after another round has started
-  const text = resultsText(topic.name, round, target);
+  const text = resultsText(topic.name, round, target, release);
   try {
     await navigator.clipboard.writeText(text);
     if (round !== copiedRound) return;
@@ -228,10 +230,10 @@ onTap('leave-yes', showTopics);
 onTap('another-round', startStandard);
 onTap('harder-round', () => {
   const questions = harderRound(topic.questions, seen, countHard(round.questions));
-  if (questions) startRound(questions);
+  if (questions) startRound(questions, 'Harder');
 });
 onTap('another-topic', showTopics);
-onTap('repeat-play', () => startRound(replayRound(topic.questions, seen, lastIds)));
+onTap('repeat-play', () => startRound(replayRound(topic.questions, seen, lastIds), 'Another (with repeats)'));
 onTap('repeat-topics', showTopics);
 onTap('copy', copyResults);
 
@@ -243,5 +245,5 @@ fetch('questions.json')
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   })
-  .then(data => { topics = data.topics; showTopics(); })
+  .then(data => { topics = data.topics; release = data.release; showTopics(); })
   .catch(error => { console.error(error); $('load-error').hidden = false; });

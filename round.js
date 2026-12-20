@@ -72,8 +72,15 @@ function replayRound(pool, seen, lastIds) {
 
 // ── Playing a round ─────────────────────────────────────────────────────────
 
-function newRound(questions) {
-  return { questions, index: 0, revealed: false, results: [] };
+// type: 'Initial', 'Another', 'Another (with repeats)' or 'Harder'
+function newRound(questions, type) {
+  return { questions, type, index: 0, revealed: false, results: [], completedOn: null };
+}
+
+// The date where the player is, as YYYY-MM-DD. (toISOString would give UTC.)
+function localDate(now) {
+  const two = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
 const currentQuestion = round => round.questions[round.index];
@@ -115,10 +122,11 @@ function judge(round, gotIt) {
   return true;
 }
 
-function next(round) {
+function next(round, now = new Date()) {
   if (isFinished(round) || !currentResult(round)) return false;
   round.index++;
   round.revealed = false;
+  if (isFinished(round)) round.completedOn = localDate(now);
   return true;
 }
 
@@ -127,12 +135,20 @@ const score = round => round.results.filter(r => r.outcome === 'correct').length
 const OUTCOME_LABEL = { correct: 'Got it', missed: 'Missed', passed: 'Passed' };
 
 // Plain text for pasting into a message or notes. It holds no personal details.
-function resultsText(topicName, round, target) {
+// `release` names the version of questions.json, so answers can be looked up later.
+function resultsText(topicName, round, target, release) {
   const total = round.questions.length;
   const lines = round.questions.map((q, i) => {
     const { outcome, choice } = round.results[i];
     const chose = outcome === 'missed' && choice ? ` (chose ${choice})` : '';
     return `${i + 1}. ${q.id}: ${OUTCOME_LABEL[outcome]}${chose}`;
   });
-  return [`Space Drills: ${topicName}`, `Score ${score(round)}/${total}, target ${target}/${total}`, ...lines].join('\n');
+  return [
+    `Space Drills: ${topicName}`,
+    `Score ${score(round)}/${total}, target ${target}/${total}`,
+    ...lines,
+    `Round: ${round.type || 'not recorded'}`,
+    `Date: ${round.completedOn || 'not recorded'}`,
+    `Bank: ${release || 'unlabeled'}`,
+  ].join('\n');
 }
