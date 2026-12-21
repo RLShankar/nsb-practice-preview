@@ -73,8 +73,9 @@ function replayRound(pool, seen, lastIds) {
 // ── Playing a round ─────────────────────────────────────────────────────────
 
 // type: 'Initial', 'Another', 'Another (with repeats)' or 'Harder'
-function newRound(questions, type) {
-  return { questions, type, index: 0, revealed: false, results: [], completedOn: null };
+// target: the score aimed for, kept with the round for the session export.
+function newRound(questions, type, target) {
+  return { questions, type, target, index: 0, revealed: false, results: [], completedOn: null };
 }
 
 // The date where the player is, as YYYY-MM-DD. (toISOString would give UTC.)
@@ -118,7 +119,27 @@ function judge(round, gotIt) {
   if (!q || q.options || !round.revealed) return false;
   const result = currentResult(round);
   if (result && result.outcome === 'passed') return false;
-  round.results[round.index] = { outcome: gotIt ? 'correct' : 'missed' };
+  const outcome = gotIt ? 'correct' : 'missed';
+  if (result && result.outcome === outcome) return true;  // same verdict: keep its mark
+  round.results[round.index] = { outcome };               // new verdict: any old mark is dropped
+  return true;
+}
+
+// Optional marks: how an answer felt. They never change the score.
+// Passes get no "Slip": nothing was answered, so nothing could slip.
+const MARKS = {
+  correct: ['Solid', 'Mostly sure', '50/50', 'Lucky guess'],
+  missed:  ['Slip', 'Almost', 'Knew some', 'Greek to me'],
+  passed:  ['Almost', 'Knew some', 'Greek to me'],
+};
+
+// Tap a mark to choose it, tap another to switch, tap it again to clear.
+// Only for the current question, after it has a result.
+function setMark(round, mark) {
+  const result = isFinished(round) ? null : currentResult(round);
+  if (!result || !MARKS[result.outcome].includes(mark)) return false;
+  if (result.mark === mark) delete result.mark;
+  else result.mark = mark;
   return true;
 }
 
@@ -139,9 +160,9 @@ const OUTCOME_LABEL = { correct: 'Got it', missed: 'Missed', passed: 'Passed' };
 function resultsText(topicName, round, target, release) {
   const total = round.questions.length;
   const lines = round.questions.map((q, i) => {
-    const { outcome, choice } = round.results[i];
+    const { outcome, choice, mark } = round.results[i];
     const chose = outcome === 'missed' && choice ? ` (chose ${choice})` : '';
-    return `${i + 1}. ${q.id}: ${OUTCOME_LABEL[outcome]}${chose}`;
+    return `${i + 1}. ${q.id}: ${OUTCOME_LABEL[outcome]}${chose}${mark ? ` [${mark}]` : ''}`;
   });
   return [
     `Space Drills: ${topicName}`,
@@ -150,5 +171,21 @@ function resultsText(topicName, round, target, release) {
     `Round: ${round.type || 'not recorded'}`,
     `Date: ${round.completedOn || 'not recorded'}`,
     `Bank: ${release || 'unlabeled'}`,
+  ].join('\n');
+}
+
+// Every finished round since the page was loaded, oldest first.
+// Each entry: { topicName, round }. Each round keeps its own target.
+function sessionText(finished, release) {
+  const points = finished.reduce((sum, f) => sum + score(f.round), 0);
+  const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
+  const count  = finished.length;
+  return [
+    'Space Drills session',
+    `Rounds: ${count}, score ${points}/${total}`,
+    `Bank: ${release || 'unlabeled'}`,
+    'Marks in [ ] are optional. No mark means none was chosen.',
+    ...finished.map((f, i) =>
+      `\n--- Round ${i + 1} of ${count} ---\n${resultsText(f.topicName, f.round, f.round.target, release)}`),
   ].join('\n');
 }

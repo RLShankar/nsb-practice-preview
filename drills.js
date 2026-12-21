@@ -11,6 +11,8 @@ let round  = null;
 let target = 4;
 let lastIds = [];        // IDs of the round just played
 const seen = new Set();  // every question shown since the page was loaded
+let finished = [];       // every finished round, oldest first: { topicName, round }
+let copyTurn = 0;        // goes up on every copy and every new screen
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -32,6 +34,7 @@ function onTap(id, action) {
 
 function showScreen(name) {
   ['topics', 'repeat', 'question', 'results'].forEach(s => { $(`screen-${s}`).hidden = s !== name; });
+  copyTurn++;  // a copy still in progress must not write on the new screen
   settle();
   window.scrollTo(0, 0);
   $(`screen-${name}`).querySelector('h1').focus({ preventScroll: true });
@@ -56,7 +59,41 @@ function showTopics() {
     return button;
   }));
   showTarget();
+  showSession();
   showScreen('topics');
+}
+
+function showSession() {
+  const count = finished.length;
+  $('session').hidden = count === 0;
+  const points = finished.reduce((sum, f) => sum + score(f.round), 0);
+  const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
+  $('session-summary').textContent =
+    `${count} finished round${count === 1 ? '' : 's'}, score ${points}/${total}.`;
+  $('session-confirm').hidden = true;
+  $('session-note').textContent = '';
+  $('session-text').hidden = true;
+}
+
+// Forget everything, as a reload would, so the next learner starts fresh.
+function newSession() {
+  finished = [];
+  seen.clear();
+  lastIds = [];
+  target = 4;
+  clearResults();
+  showTopics();
+}
+
+// Remove the last learner's results from the page, not just hide them.
+function clearResults() {
+  ['r-review', 'r-ids', 'q-options', 'q-answer', 'mark-list'].forEach(id => $(id).replaceChildren());
+  ['r-score', 'r-target', 'copy-note', 'session-note', 'q-count', 'q-text', 'q-id', 'repeat-text']
+    .forEach(id => { $(id).textContent = ''; });
+  ['copy-text', 'session-text'].forEach(id => { $(id).value = ''; $(id).hidden = true; });
+  $('q-answer').className = 'answer';
+  delete $('marks').dataset.outcome;   // so the marks are rebuilt, unselected, next time
+  $('copy-session').textContent = 'Copy session';
 }
 
 function showTarget() {
@@ -84,7 +121,7 @@ function showRepeatChoice() {
 }
 
 function startRound(questions, type) {
-  round = newRound(questions, type);
+  round = newRound(questions, type, target);
   lastIds = questions.map(q => q.id);
   showQuestion();
 }
@@ -131,18 +168,45 @@ function updateQuestion() {
   $('next').hidden = !result;
   $('next').textContent = round.index === round.questions.length - 1 ? 'See results' : 'Next';
 
+  showOptions(q, result);
+  showKey(q, result, isShort, passed);
+  showMarks(result);
+}
+
+// Multiple-choice buttons. Safe to call again: each tick or cross is drawn once.
+function showOptions(q, result) {
   $('q-options').querySelectorAll('button').forEach(button => {
     const isAnswer = button.dataset.letter === q.answer[0];
     const isChoice = button.dataset.letter === result?.choice;
     button.disabled = round.revealed;
+    button.querySelector('.mark')?.remove();
     if (!round.revealed) return;
     button.classList.toggle('right', isAnswer);
     button.classList.toggle('wrong', isChoice && !isAnswer);
     if (isAnswer) button.append(el('span', 'mark', '✓ Answer'));
     else if (isChoice) button.append(el('span', 'mark', '✗ Yours'));
   });
+}
 
-  showKey(q, result, isShort, passed);
+// The optional marks for this outcome. Next works whether or not one is chosen.
+function showMarks(result) {
+  const box = $('marks');
+  box.hidden = !result;
+  if (!result) return;
+  if (box.dataset.outcome !== result.outcome) {   // rebuild only when the outcome changes
+    box.dataset.outcome = result.outcome;
+    $('mark-list').replaceChildren(...MARKS[result.outcome].map(mark => {
+      const button = el('button', 'mark-btn', mark);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (Date.now() >= settledAt && setMark(round, mark)) showMarks(currentResult(round));
+      });
+      return button;
+    }));
+  }
+  $('mark-list').querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.textContent === result.mark));
+  });
 }
 
 function showKey(q, result, isShort, passed) {
@@ -174,16 +238,22 @@ function showResults() {
   $('r-review-wrap').hidden = toReview.length === 0;
   $('r-review').replaceChildren(...toReview.map(({ q, result }) => {
     const card = el('div', 'review');
-    card.append(el('p', 'outcome', OUTCOME_LABEL[result.outcome]), el('p', '', q.question));
+    const heading = OUTCOME_LABEL[result.outcome] + (result.mark ? ` · ${result.mark}` : '');
+    card.append(el('p', 'outcome', heading), el('p', '', q.question));
     if (result.choice) card.append(el('p', 'note', `Your answer: ${result.choice}) ${q.options[result.choice]}`));
     card.append(el('p', 'key', `Answer: ${q.answer}`), el('p', 'note', `ID ${q.id}`));
     return card;
   }));
 
   $('r-ids').replaceChildren(...round.questions.map((q, i) =>
-    el('li', '', `${q.id} · ${OUTCOME_LABEL[round.results[i].outcome]}`)));
+    el('li', '', [q.id, OUTCOME_LABEL[round.results[i].outcome], round.results[i].mark]
+      .filter(Boolean).join(' · '))));
   $('copy-note').textContent = '';
   $('copy-text').hidden = true;
+  const count = finished.length;
+  $('copy-session').textContent = count > 1 ? `Copy session (${count} rounds)` : 'Copy session';
+  $('copy-session-note').textContent =
+    'The session holds every finished round, until you reload or close this page.';
 
   const harder = harderRound(topic.questions, seen, countHard(round.questions));
   $('harder-round').disabled = !harder;
@@ -195,21 +265,27 @@ function showResults() {
   showScreen('results');
 }
 
-async function copyResults() {
-  const copiedRound = round;  // copying can finish late, after another round has started
-  const text = resultsText(topic.name, round, target, release);
+// Copying can finish late, after the screen has changed or another copy has
+// started. Only the latest copy on the current screen may report back.
+async function copyText(text, what, noteId, textId) {
+  const turn = ++copyTurn;
   try {
     await navigator.clipboard.writeText(text);
-    if (round !== copiedRound) return;
-    $('copy-note').textContent = 'Copied.';
+    if (turn !== copyTurn) return;
+    $(noteId).textContent = `Copied ${what}.`;
+    $(textId).hidden = true;
+    $(textId).value = '';
   } catch {
-    if (round !== copiedRound) return;
-    $('copy-note').textContent = 'Could not copy automatically. Select the text below to copy it.';
-    $('copy-text').value = text;
-    $('copy-text').hidden = false;
-    $('copy-text').select();
+    if (turn !== copyTurn) return;
+    $(noteId).textContent = 'Could not copy automatically. Select the text below to copy it.';
+    $(textId).value = text;
+    $(textId).hidden = false;
+    $(textId).select();
   }
 }
+
+const roundText    = () => resultsText(topic.name, round, round.target, release);
+const sessionCount = () => `the session (${finished.length} round${finished.length === 1 ? '' : 's'})`;
 
 // ── Buttons ─────────────────────────────────────────────────────────────────
 
@@ -219,7 +295,10 @@ onTap('got-it',      () => { if (judge(round, true)) updateQuestion(); });
 onTap('missed-it',   () => { if (judge(round, false)) updateQuestion(); });
 onTap('next', () => {
   if (!next(round)) return;
-  if (isFinished(round)) showResults();
+  if (isFinished(round)) {
+    finished.push({ topicName: topic.name, round });
+    showResults();
+  }
   else showQuestion();
 });
 
@@ -235,7 +314,14 @@ onTap('harder-round', () => {
 onTap('another-topic', showTopics);
 onTap('repeat-play', () => startRound(replayRound(topic.questions, seen, lastIds), 'Another (with repeats)'));
 onTap('repeat-topics', showTopics);
-onTap('copy', copyResults);
+onTap('copy', () => copyText(roundText(), 'this round', 'copy-note', 'copy-text'));
+onTap('copy-session', () =>
+  copyText(sessionText(finished, release), sessionCount(), 'copy-note', 'copy-text'));
+onTap('session-copy', () =>
+  copyText(sessionText(finished, release), sessionCount(), 'session-note', 'session-text'));
+onTap('session-new',     () => { $('session-confirm').hidden = false; });
+onTap('session-new-no',  () => { $('session-confirm').hidden = true; });
+onTap('session-new-yes', newSession);
 
 $('target-down').addEventListener('click', () => { target = Math.max(1, target - 1); showTarget(); });
 $('target-up').addEventListener('click', () => { target = Math.min(ROUND_SIZE, target + 1); showTarget(); });

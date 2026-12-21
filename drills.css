@@ -87,3 +87,13 @@ button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .ids { padding-left: 1.6rem; margin-bottom: 1rem; }
 .ids li { padding: .2rem 0; }
 textarea { width: 100%; font: 1rem/1.5 ui-monospace, Menlo, monospace; padding: .6rem; border: 1.5px solid var(--border); border-radius: 10px; }
+
+/* Optional marks: two columns of smaller buttons, below the verdict */
+.marks { margin-top: 1rem; }
+.marks .note { margin: 0 0 .4rem; }
+.mark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.mark-btn { min-height: 44px; padding: .4rem .5rem; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; font-size: .95rem; }
+.mark-btn[aria-pressed="true"] { background: #e0e7ff; border-color: var(--primary); color: var(--primary-h); font-weight: 700; }
+.session { margin-top: 1.5rem; }
+.session h2 { margin-top: 0; }
+.session .confirm { margin: .75rem 0 0; }

@@ -28,7 +28,24 @@
           <button id="target-up" type="button" aria-label="Raise target">+</button>
         </div>
       </div>
-      <p class="note">Nothing is saved. Reloading the page starts over.</p>
+      <div id="session" class="session" hidden>
+        <h2>This session</h2>
+        <p id="session-summary" class="note"></p>
+        <div class="row">
+          <button id="session-copy" class="btn" type="button">Copy session</button>
+          <button id="session-new" class="btn" type="button">New session</button>
+        </div>
+        <div id="session-confirm" class="confirm" hidden>
+          <span>Start a new session? This clears the finished rounds and which questions were seen.</span>
+          <div class="row">
+            <button id="session-new-yes" class="btn" type="button">Clear and start over</button>
+            <button id="session-new-no" class="btn" type="button">Keep</button>
+          </div>
+        </div>
+        <p id="session-note" class="note" role="status"></p>
+        <textarea id="session-text" rows="13" readonly aria-label="Session results" hidden></textarea>
+      </div>
+      <p class="note">Finished rounds are kept only until you reload or close this page. Nothing is saved.</p>
     </section>
 
     <!-- Not enough new questions left -->
@@ -69,6 +86,10 @@
         <button id="missed-it" class="btn judge missed" type="button" aria-pressed="false">Missed it</button>
         <button id="got-it" class="btn judge correct" type="button" aria-pressed="false">Got it</button>
       </div>
+      <div id="marks" class="marks" hidden>
+        <p class="note">Optional: how did it go?</p>
+        <div id="mark-list" class="mark-grid"></div>
+      </div>
       <button id="next" class="btn primary" type="button">Next</button>
 
       <p class="qid">ID <span id="q-id"></span></p>
@@ -93,9 +114,13 @@
 
       <h2>Questions in this round</h2>
       <ol id="r-ids" class="ids"></ol>
-      <button id="copy" class="btn" type="button">Copy results</button>
+      <div class="row">
+        <button id="copy" class="btn" type="button">Copy round</button>
+        <button id="copy-session" class="btn" type="button">Copy session</button>
+      </div>
+      <p id="copy-session-note" class="note"></p>
       <p id="copy-note" class="note" role="status"></p>
-      <textarea id="copy-text" rows="13" readonly aria-label="Round results" hidden></textarea>
+      <textarea id="copy-text" rows="13" readonly aria-label="Copied results" hidden></textarea>
     </section>
 
     <p id="load-error" class="lead" hidden>The questions could not be loaded. Check your connection and reload the page.</p>
