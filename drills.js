@@ -1,20 +1,39 @@
 'use strict';
 
-// Screens for the space drills. Everything lives in memory: nothing is saved.
+// Screens for the drills. Everything lives in memory: nothing is saved.
 
 const $ = id => document.getElementById(id);
 
-let topics = [];
+let subjects = [];      // [{ id, name, level, topics, questions, topicCount }]: Space (HS) first, then the others
+let subject = null;
+let topics = [];        // topics of the chosen subject
 let release = '';       // version label of questions.json
 let topic  = null;
 let round  = null;
 let target = 4;
 let lastIds = [];        // IDs of the round just played
 const seen = new Set();  // every question shown since the page was loaded
-let finished = [];       // every finished round, oldest first: { topicName, round }
+let finished = [];       // every finished round, oldest first: { topicName, subject, round }
+let played = [];         // the same rounds plus any left early, in order, for the coaching report
+let session = newSessionInfo();  // { id, startedAt, exportSeq }: labels exports; not linked to the player
 let copyTurn = 0;        // goes up on every copy and every new screen
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
+
+// A random label for this session, so exports of the same session can be recognised. Not linked to the player.
+function newSessionInfo() {
+  const now = new Date();
+  const bytes = crypto.getRandomValues(new Uint8Array(4));
+  return { id: sessionIdFor(now, [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')),
+           startedAt: now.toISOString(), exportSeq: 0 };
+}
+
+// Everything the coaching report needs to know about the round being played.
+const entryFor = (r, left) => ({
+  topicName: topic.name, topicId: topic.id, subject: subjectTag(subject), level: subject.level, mode: 'topic_drill',
+  topicNames: Object.fromEntries(subject.topics.map(t => [t.id, t.name])), round: r, left,
+  leftAt: left ? new Date().toISOString() : null,
+});
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -33,7 +52,7 @@ function onTap(id, action) {
 }
 
 function showScreen(name) {
-  ['topics', 'repeat', 'question', 'results'].forEach(s => { $(`screen-${s}`).hidden = s !== name; });
+  ['subjects', 'topics', 'repeat', 'question', 'results'].forEach(s => { $(`screen-${s}`).hidden = s !== name; });
   copyTurn++;  // a copy still in progress must not write on the new screen
   settle();
   window.scrollTo(0, 0);
@@ -42,10 +61,65 @@ function showScreen(name) {
 
 const unseenCount = t => t.questions.filter(q => !seen.has(q.id)).length;
 
+const freshIn = questions => questions.filter(q => !seen.has(q.id)).length;
+
+// How carefully a question was checked. The original Space questions have no label.
+const CHECK_LABEL = {
+  ai_pdf_checked: 'Official question · AI-checked against the original paper, not by a person',
+  auto_screened:  'Official question · screened by computer, not checked by a person',
+};
+
+// A subject from questions.json. A question can sit in two topics; it is the same question in both,
+// so playing it in one topic marks it seen everywhere.
+function drillSubject(s) {
+  const topics = s.topics.map(t => ({ id: t.id, name: t.name, questions: s.questions.filter(q => q.topics.includes(t.id)) }));
+  return { id: s.id, name: s.name, level: s.level, questions: s.questions, topicCount: topics.length,
+           topics: [...topics, { id: `${s.id}-mixed`, name: 'All topics (mixed)', questions: s.questions }] };
+}
+
+const LEVEL_NAME = { HS: 'High school', MS: 'Middle school' };
+// Level and subject, as written in every export: "HS Space", "MS Physics".
+const subjectTag = s => `${s.level} ${s.name}`;
+
+// ── Subjects ────────────────────────────────────────────────────────────────
+
+function showSubjects() {
+  round = null;
+  const groups = ['HS', 'MS'].map(level => {
+    const list = subjects.filter(s => s.level === level);
+    if (!list.length) return null;
+    const box = el('div', 'stack');
+    box.append(...list.map(s => {
+      const button = el('button', 'topic');
+      button.type = 'button';
+      const total = s.questions.length;
+      const rounds = s.topicCount === 1 ? '1 topic' : `${s.topicCount} topics`;
+      button.append(el('span', 'topic-name', s.name), el('span', 'topic-left', `${rounds} · ${freshIn(s.questions)} of ${total} new`));
+      button.addEventListener('click', () => {
+        if (Date.now() < settledAt) return;
+        subject = s;
+        topics = s.topics;
+        showTopics();
+      });
+      return button;
+    }));
+    const wrap = el('div');
+    wrap.append(el('h2', 'level', LEVEL_NAME[level]), box);
+    return wrap;
+  }).filter(Boolean);
+  $('subject-list').replaceChildren(...groups);
+  const count = finished.length;
+  $('subject-session').hidden = count === 0;
+  $('subject-session').textContent =
+    `${count} finished round${count === 1 ? '' : 's'} this session. Copy or clear them from any topic list.`;
+  showScreen('subjects');
+}
+
 // ── Topics ──────────────────────────────────────────────────────────────────
 
 function showTopics() {
   round = null;
+  $('subject-label').textContent = `${LEVEL_NAME[subject.level]} · ${subject.name}`;
   $('topic-list').replaceChildren(...topics.map(t => {
     const button = el('button', 'topic');
     button.type = 'button';
@@ -65,11 +139,13 @@ function showTopics() {
 
 function showSession() {
   const count = finished.length;
-  $('session').hidden = count === 0;
+  const left = played.length - count;
+  $('session').hidden = played.length === 0;
   const points = finished.reduce((sum, f) => sum + score(f.round), 0);
   const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
   $('session-summary').textContent =
-    `${count} finished round${count === 1 ? '' : 's'}, score ${points}/${total}.`;
+    `${count} finished round${count === 1 ? '' : 's'}, score ${points}/${total}.` +
+    (left ? ` ${left} round${left === 1 ? '' : 's'} left early (in the coaching report only).` : '');
   $('session-confirm').hidden = true;
   $('session-note').textContent = '';
   $('session-text').hidden = true;
@@ -78,17 +154,27 @@ function showSession() {
 // Forget everything, as a reload would, so the next learner starts fresh.
 function newSession() {
   finished = [];
+  played = [];
+  session = newSessionInfo();
   seen.clear();
   lastIds = [];
   target = 4;
+  subject = null;
+  topics = [];
+  topic = null;
   clearResults();
-  showTopics();
+  // The topic screen is hidden now but must not keep the last learner's subject, counts, target or session score.
+  $('subject-label').textContent = '';
+  $('topic-list').replaceChildren();
+  showTarget();
+  showSession();
+  showSubjects();
 }
 
 // Remove the last learner's results from the page, not just hide them.
 function clearResults() {
   ['r-review', 'r-ids', 'q-options', 'q-answer', 'mark-list'].forEach(id => $(id).replaceChildren());
-  ['r-score', 'r-target', 'copy-note', 'session-note', 'q-count', 'q-text', 'q-id', 'repeat-text']
+  ['r-score', 'r-target', 'copy-note', 'session-note', 'q-count', 'q-text', 'q-id', 'q-check', 'issue-summary', 'repeat-text']
     .forEach(id => { $(id).textContent = ''; });
   ['copy-text', 'session-text'].forEach(id => { $(id).value = ''; $(id).hidden = true; });
   $('q-answer').className = 'answer';
@@ -132,9 +218,12 @@ function showQuestion() {
   const q = currentQuestion(round);
   seen.add(q.id);
 
-  $('q-count').textContent = `${topic.name} · ${round.index + 1} of ${round.questions.length}`;
+  $('q-count').textContent = `${subjectTag(subject)}: ${topic.name} · ${round.index + 1} of ${round.questions.length}`;
   $('q-text').textContent = q.question;
   $('q-id').textContent = q.id;
+  $('q-check').textContent = CHECK_LABEL[q.check] || '';
+  $('q-check').hidden = !CHECK_LABEL[q.check];
+  $('issue-box').open = false;
   $('leave-confirm').hidden = true;
 
   $('q-options').replaceChildren(...Object.entries(q.options || {}).map(([letter, text]) => {
@@ -171,6 +260,29 @@ function updateQuestion() {
   showOptions(q, result);
   showKey(q, result, isShort, passed);
   showMarks(result);
+  showIssues();
+}
+
+// "Report a problem": available once the answer shows. Never changes the score.
+function showIssues() {
+  const box = $('issue-box');
+  box.hidden = !round.revealed;
+  if (!round.revealed) return;
+  const chosen = issueAt(round, round.index);
+  if (!$('issue-list').children.length) {
+    $('issue-list').replaceChildren(...ISSUES.map(reason => {
+      const button = el('button', 'mark-btn', reason);
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        if (Date.now() >= settledAt && setIssue(round, reason)) showIssues();
+      });
+      return button;
+    }));
+  }
+  $('issue-list').querySelectorAll('button').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.textContent === chosen));
+  });
+  $('issue-summary').textContent = chosen ? `Problem reported: ${chosen}` : 'Report a problem with this question';
 }
 
 // Multiple-choice buttons. Safe to call again: each tick or cross is drawn once.
@@ -240,14 +352,16 @@ function showResults() {
     const card = el('div', 'review');
     const heading = OUTCOME_LABEL[result.outcome] + (result.mark ? ` · ${result.mark}` : '');
     card.append(el('p', 'outcome', heading), el('p', '', q.question));
+    const issue = issueAt(round, round.questions.indexOf(q));
+    if (issue) card.append(el('p', 'note', `Problem reported: ${issue}`));
     if (result.choice) card.append(el('p', 'note', `Your answer: ${result.choice}) ${q.options[result.choice]}`));
     card.append(el('p', 'key', `Answer: ${q.answer}`), el('p', 'note', `ID ${q.id}`));
     return card;
   }));
 
   $('r-ids').replaceChildren(...round.questions.map((q, i) =>
-    el('li', '', [q.id, OUTCOME_LABEL[round.results[i].outcome], round.results[i].mark]
-      .filter(Boolean).join(' · '))));
+    el('li', '', [q.id, OUTCOME_LABEL[round.results[i].outcome], round.results[i].mark,
+      issueAt(round, i) && `Problem: ${issueAt(round, i)}`].filter(Boolean).join(' · '))));
   $('copy-note').textContent = '';
   $('copy-text').hidden = true;
   const count = finished.length;
@@ -284,7 +398,25 @@ async function copyText(text, what, noteId, textId) {
   }
 }
 
-const roundText    = () => resultsText(topic.name, round, round.target, release);
+// Each copy or download counts up, so an importer keeps the latest export of a session instead of adding it twice.
+const record = () => { session.exportSeq++; return sessionRecord(played, release, session); };
+
+// Save the session record as a JSON file on this device. Only when the player taps the button.
+function download(noteId) {
+  const data = record();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = el('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `nsb-session-${data.session_id}-${data.export_seq}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  copyTurn++;
+  $(noteId).textContent = `Saved ${link.download}.`;
+}
+
+const roundText    = () => resultsText(topic.name, round, round.target, release, subjectTag(subject));
 const sessionCount = () => `the session (${finished.length} round${finished.length === 1 ? '' : 's'})`;
 
 // ── Buttons ─────────────────────────────────────────────────────────────────
@@ -296,7 +428,8 @@ onTap('missed-it',   () => { if (judge(round, false)) updateQuestion(); });
 onTap('next', () => {
   if (!next(round)) return;
   if (isFinished(round)) {
-    finished.push({ topicName: topic.name, round });
+    finished.push({ topicName: topic.name, subject: subjectTag(subject), round });
+    played.push(entryFor(round, false));
     showResults();
   }
   else showQuestion();
@@ -304,7 +437,7 @@ onTap('next', () => {
 
 onTap('leave',     () => { $('leave-confirm').hidden = false; });
 onTap('leave-no',  () => { $('leave-confirm').hidden = true; });
-onTap('leave-yes', showTopics);
+onTap('leave-yes', () => { played.push(entryFor(round, true)); showTopics(); });
 
 onTap('another-round', startStandard);
 onTap('harder-round', () => {
@@ -312,6 +445,8 @@ onTap('harder-round', () => {
   if (questions) startRound(questions, 'Harder');
 });
 onTap('another-topic', showTopics);
+onTap('another-subject', showSubjects);
+onTap('to-subjects', showSubjects);
 onTap('repeat-play', () => startRound(replayRound(topic.questions, seen, lastIds), 'Another (with repeats)'));
 onTap('repeat-topics', showTopics);
 onTap('copy', () => copyText(roundText(), 'this round', 'copy-note', 'copy-text'));
@@ -319,6 +454,10 @@ onTap('copy-session', () =>
   copyText(sessionText(finished, release), sessionCount(), 'copy-note', 'copy-text'));
 onTap('session-copy', () =>
   copyText(sessionText(finished, release), sessionCount(), 'session-note', 'session-text'));
+onTap('coach', () => copyText(coachingText(record()), 'the coaching report', 'copy-note', 'copy-text'));
+onTap('session-coach', () => copyText(coachingText(record()), 'the coaching report', 'session-note', 'session-text'));
+onTap('download', () => download('copy-note'));
+onTap('session-download', () => download('session-note'));
 onTap('session-new',     () => { $('session-confirm').hidden = false; });
 onTap('session-new-no',  () => { $('session-confirm').hidden = true; });
 onTap('session-new-yes', newSession);
@@ -331,5 +470,12 @@ fetch('questions.json')
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   })
-  .then(data => { topics = data.topics; release = data.release; showTopics(); })
-  .catch(error => { console.error(error); $('load-error').hidden = false; });
+  .then(data => {
+    release = data.release;
+    const space = data.topics.flatMap(t => t.questions);
+    subjects = [{ id: 'hs-space', name: 'Space', level: 'HS', topics: data.topics, questions: space, topicCount: data.topics.length },
+                ...(data.subjects || []).map(drillSubject)];
+    $('loading').hidden = true;
+    showSubjects();
+  })
+  .catch(error => { console.error(error); $('loading').hidden = true; $('load-error').hidden = false; });

@@ -97,3 +97,15 @@ textarea { width: 100%; font: 1rem/1.5 ui-monospace, Menlo, monospace; padding: 
 .session { margin-top: 1.5rem; }
 .session h2 { margin-top: 0; }
 .session .confirm { margin: .75rem 0 0; }
+
+/* Subjects (pilot): level headings, then the same buttons as topics */
+.level { font-size: 1rem; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; margin: 1.25rem 0 .5rem; }
+.back { margin: -.5rem 0 .25rem -.25rem; }
+.subject-label { font-weight: 600; color: var(--primary-h); margin-bottom: .15rem; }
+
+/* Question status and "Report a problem" */
+.qcheck { font-size: .8rem; color: var(--text-2); margin-top: .25rem; text-align: center; }
+.issue { margin-top: 1.25rem; }
+.issue summary { cursor: pointer; color: var(--text-2); text-decoration: underline; font-size: .9rem; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.issue .mark-grid { margin-top: .5rem; }
+.row + .row { margin-top: .75rem; }

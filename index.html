@@ -4,21 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Space Drills (Preview)</title>
+  <title>NSB Drills (Preview)</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="drills.css">
 </head>
 <body>
   <header class="top">
-    <span class="top-title">Space Drills</span>
+    <span class="top-title">NSB Drills</span>
     <span class="preview">Preview</span>
   </header>
 
   <main>
+    <!-- Choose a subject and level -->
+    <section id="screen-subjects" hidden>
+      <h1 tabindex="-1">Pick a subject</h1>
+      <p class="lead">Five questions from National Science Bowl rounds. Play solo, or have a coach read aloud.</p>
+      <div id="subject-list"></div>
+      <p class="note">Earth Science, Physics and Earth &amp; Space questions are official, screened by computer and AI, but not
+        checked one by one by a person. If one looks wrong, use “Report a problem” after its answer shows.</p>
+      <p id="subject-session" class="note" hidden></p>
+    </section>
+
     <!-- Choose a topic -->
     <section id="screen-topics" hidden>
+      <button id="to-subjects" class="link back" type="button">← All subjects</button>
+      <p id="subject-label" class="subject-label"></p>
       <h1 tabindex="-1">Pick a topic</h1>
-      <p class="lead">Five questions from National Science Bowl rounds. Play solo, or have a coach read aloud.</p>
       <div id="topic-list" class="stack"></div>
       <div class="target">
         <span id="target-label">Target</span>
@@ -34,6 +45,10 @@
         <div class="row">
           <button id="session-copy" class="btn" type="button">Copy session</button>
           <button id="session-new" class="btn" type="button">New session</button>
+        </div>
+        <div class="row">
+          <button id="session-coach" class="btn" type="button">Copy for coaching</button>
+          <button id="session-download" class="btn" type="button">Download (JSON)</button>
         </div>
         <div id="session-confirm" class="confirm" hidden>
           <span>Start a new session? This clears the finished rounds and which questions were seen.</span>
@@ -92,7 +107,14 @@
       </div>
       <button id="next" class="btn primary" type="button">Next</button>
 
+      <details id="issue-box" class="issue" hidden>
+        <summary id="issue-summary">Report a problem with this question</summary>
+        <p class="note">For a problem with the question itself. Your score stays the same.</p>
+        <div id="issue-list" class="mark-grid"></div>
+      </details>
+
       <p class="qid">ID <span id="q-id"></span></p>
+      <p id="q-check" class="qcheck" hidden></p>
     </section>
 
     <!-- Results -->
@@ -105,6 +127,7 @@
         <button id="harder-round" class="btn" type="button">Harder round</button>
         <p id="harder-note" class="note"></p>
         <button id="another-topic" class="btn" type="button">Another topic</button>
+        <button id="another-subject" class="btn" type="button">Another subject</button>
       </div>
 
       <div id="r-review-wrap">
@@ -118,11 +141,18 @@
         <button id="copy" class="btn" type="button">Copy round</button>
         <button id="copy-session" class="btn" type="button">Copy session</button>
       </div>
+      <div class="row">
+        <button id="coach" class="btn" type="button">Copy for coaching</button>
+        <button id="download" class="btn" type="button">Download (JSON)</button>
+      </div>
+      <p class="note">“Copy for coaching” writes out every question, answer and result in full, for a coach or an AI chat.
+        Nothing is sent anywhere.</p>
       <p id="copy-session-note" class="note"></p>
       <p id="copy-note" class="note" role="status"></p>
       <textarea id="copy-text" rows="13" readonly aria-label="Copied results" hidden></textarea>
     </section>
 
+    <p id="loading" class="lead">Loading questions…</p>
     <p id="load-error" class="lead" hidden>The questions could not be loaded. Check your connection and reload the page.</p>
   </main>
 
