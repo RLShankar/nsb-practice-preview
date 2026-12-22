@@ -17,7 +17,13 @@ chooses to save or copy it.
   session) and never changes. In a historical round it is `<play>-TU<n>` or `<play>-BN<n>` (see below).
   Fields of an attempt may be filled in later, such as a confidence mark chosen in the review after a historical round.
   **Count each `attempt_id` once.** If it appears more than once (in re-exports, or in a split-off copy and its
-  original), keep the version with the latest `updated_at`.
+  original), combine its versions field by field, because the confidence mark and the question issue are edited
+  independently:
+  - `outcome`, `response` and `answered_at` from the version with the latest `answered_at`;
+  - `classification` and `classified_during` from the version with the latest `classification_updated_at`;
+  - `issue` from the version with the latest `issue_updated_at` (`null` means never touched and loses to any change).
+
+  A cleared mark or a withdrawn issue is a change with its own time, so a later clear wins over an earlier value.
 - **Historical rounds**: a historical round is saved in the browser and can be resumed after a reload, so the same
   play can appear in exports of more than one session. Its `round_id` is the play ID (`H<YYYYMMDD>-<8 hex>`), which
   stays the same for that play. `save_seq` counts up with every change to the play. Across all imported files, keep
@@ -29,12 +35,14 @@ chooses to save or copy it.
   new `round_id`, with `forked_from: { play_id, save_seq }` naming the play and revision it split from. Its `save_seq`
   never competes with the original's.
   - Answers it shares with the original (`inherited: true`) keep the original's `attempt_id`, so the attempt rule
-    counts each of them once, whether or not the original is in the same import. A mark or issue changed in either
-    copy wins if it is newer (`updated_at`).
+    counts each of them once, whether or not the original is in the same import. A mark or an issue changed in
+    either copy wins if it is newer, each on its own time.
   - For counting rounds, a split-off copy and its original are one play: group by `forked_from.play_id`, or by
     `round_id` when `forked_from` is `null`. The play is finished if any copy is, else in progress if any is, else left
     early.
   - The app's own totals (`summary`, the on-screen session line and the coaching report) follow exactly these rules.
+    The coaching report shows each attempt's combined confidence and issue in every copy, noting when the latest
+    change was made in the other copy.
 - **Repeats**: if a question comes up again within a session, it is a new attempt with a new `attempt_id` and the
   same `question.id`. `earlier_attempts_this_session` lists the earlier ones. Across sessions, match on `question.id`.
 - **Question identity**: `question.id` identifies the official question (year, set, level, round, toss-up or bonus,
@@ -104,7 +112,8 @@ place, are announced during play and are never counted. Confidence marks are cho
 | `classification` | The player's optional confidence mark, or `null` if none was chosen. Correct: `Solid`, `Mostly sure`, `50/50`, `Lucky guess`. Incorrect: `Slip`, `Almost`, `Knew some`, `Greek to me`. Passed: `Almost`, `Knew some`, `Greek to me` |
 | `issue` | `null`, or a problem the player reported with the question itself: `Answer key looks wrong`, `Question unclear`, `Typo or garbled text`, `Wrong topic or level`, `Other problem`. It does not change the outcome or score. Analysis should treat it as a possible question error, not a knowledge gap, until resolved |
 | `answered_at` | ISO 8601 (UTC) of the latest verdict, or `null` if skipped |
-| `updated_at` | ISO 8601 (UTC) of the latest change to the attempt (verdict, confidence mark or issue), or `null` if skipped. When an `attempt_id` appears more than once, the latest `updated_at` wins |
+| `classification_updated_at` | ISO 8601 (UTC) of the last change to `classification`: when it was last set or cleared, or the verdict time if it was never touched (a new verdict starts with no mark). `null` if skipped |
+| `issue_updated_at` | ISO 8601 (UTC) of the last change to `issue`: when it was last reported, switched or withdrawn. `null` if never touched |
 | `classified_during` | `play` (topic drill), `review` (historical round, chosen after the round), or `null` when there is no mark |
 | `earlier_attempts_this_session` | `attempt_id`s of earlier attempts at the same question in this session |
 | `inherited` | Historical round only: `true` for an answer a split-off copy shares with the play it split from. It carries the original's `attempt_id`, so it is counted once; otherwise `false` |

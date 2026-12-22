@@ -146,7 +146,7 @@ function setMarkAt(round, i, mark) {
   if (!result || !MARKS[result.outcome].includes(mark)) return false;
   if (result.mark === mark) delete result.mark;
   else result.mark = mark;
-  result.markedAt = new Date().toISOString();   // when the mark last changed: the latest edit of an attempt wins
+  result.markedAt = new Date().toISOString();   // when the mark last changed, cleared included
   return true;
 }
 
@@ -168,15 +168,43 @@ function setIssueAt(round, i, reason) {
   if (round.issues[i] === reason) round.issues[i] = null;
   else round.issues[i] = reason;
   if (!round.issueTimes) round.issueTimes = [];
-  round.issueTimes[i] = new Date().toISOString();
+  round.issueTimes[i] = new Date().toISOString();   // when the issue last changed, withdrawn included
   return true;
 }
 
-// When an attempt last changed (verdict, mark or issue), or null if it was never answered.
-function updatedAt(round, i) {
+// The confidence mark and the issue are edited independently, so each has its own time of last change.
+// A mark's time is when it was last set or cleared; a new verdict drops any mark, so the verdict time counts too.
+// An issue's time is when it was last reported, switched or withdrawn, or null if it was never touched.
+function classificationTime(round, i) {
   const result = round.results[i];
-  const times = [result && result.at, result && result.markedAt, (round.issueTimes || [])[i]].filter(Boolean);
-  return times.length ? times.sort().pop() : null;
+  if (!result) return null;
+  return result.markedAt && result.markedAt > result.at ? result.markedAt : result.at;
+}
+const issueTime = (round, i) => (round.issueTimes || [])[i] || null;
+
+// Combine the versions of one attempt (the same attempt_id in several copies or exports), field by field:
+// the result from the latest answered_at, the confidence mark from the latest classification_updated_at, the issue
+// from the latest issue_updated_at (an issue never touched loses to any change). Returns the effective attempt, with
+// from_classification and from_issue naming the round_id each value came from.
+function mergeAttempt(versions) {
+  const latest = key => versions.reduce((best, v) => ((v[key] || '') > (best[key] || '') ? v : best));
+  const result = latest('answered_at'), mark = latest('classification_updated_at'), issue = latest('issue_updated_at');
+  return {
+    ...result,
+    classification: mark.classification, classified_during: mark.classified_during,
+    classification_updated_at: mark.classification_updated_at,
+    issue: issue.issue, issue_updated_at: issue.issue_updated_at,
+    from_classification: mark.round_id, from_issue: issue.round_id,
+  };
+}
+
+// Every attempt of the given rounds, combined by attempt_id: attempt_id -> effective attempt.
+function effectiveAttempts(rounds) {
+  const versions = new Map();
+  rounds.forEach(r => r.attempts.forEach(a => {
+    versions.set(a.attempt_id, [...(versions.get(a.attempt_id) || []), { ...a, round_id: r.round_id }]);
+  }));
+  return new Map([...versions].map(([id, list]) => [id, mergeAttempt(list)]));
 }
 
 const issueAt     = (round, i) => (round.issues || [])[i];
@@ -458,7 +486,8 @@ function sessionRecord(entries, release, session, now = new Date()) {
         classified_during: result && result.mark ? 'play' : null,
         issue: issueAt(e.round, i) || null,
         answered_at: (result && result.at) || null,
-        updated_at: updatedAt(e.round, i),
+        classification_updated_at: classificationTime(e.round, i),
+        issue_updated_at: issueTime(e.round, i),
         earlier_attempts_this_session: before,
       };
     });
@@ -500,7 +529,7 @@ function sessionRecord(entries, release, session, now = new Date()) {
 // Totals that count each play once and each attempt once, by the documented import rules:
 // - a split-off copy and the play it split from are one play (grouped by forked_from.play_id, else round_id); the play
 //   is finished if any copy is, else in progress if any copy is, else left early;
-// - an attempt_id that appears more than once counts once, in its latest version (latest updated_at).
+// - an attempt_id that appears more than once counts once, combined field by field (mergeAttempt).
 // The app shows these same totals on screen, in the coaching report and in the JSON.
 function sessionSummary(rounds) {
   const groups = new Map();
@@ -509,13 +538,11 @@ function sessionSummary(rounds) {
     groups.set(key, [...(groups.get(key) || []), r]);
   });
   const statusOf = copies => ['finished', 'in_progress', 'left_early'].find(s => copies.some(r => r.status === s));
-  const latest = new Map();   // attempt_id -> latest version of the attempt
+  const latest = effectiveAttempts(rounds);   // attempt_id -> effective attempt
   const finishedIds = new Set();
   groups.forEach(copies => {
     const status = statusOf(copies);
     copies.forEach(r => r.attempts.forEach(a => {
-      const known = latest.get(a.attempt_id);
-      if (!known || (a.updated_at || '') > (known.updated_at || '')) latest.set(a.attempt_id, a);
       if (status === 'finished' && r.status === 'finished') finishedIds.add(a.attempt_id);
     }));
   });
@@ -580,7 +607,8 @@ function historicalRecord(e, sequence, earlier, now) {
       classified_during: result && result.mark ? 'review' : null,
       issue: issueAt(round, i) || null,
       answered_at: (result && result.at) || null,
-      updated_at: updatedAt(round, i),
+      classification_updated_at: classificationTime(round, i),
+      issue_updated_at: issueTime(round, i),
       earlier_attempts_this_session: before,
     });
     return { ...base, status: result ? 'answered' : 'skipped', attempt_id: attemptId };
@@ -616,8 +644,22 @@ function historicalRecord(e, sequence, earlier, now) {
   };
 }
 
+// The result lines of one attempt: confidence and issue as they stand after combining every copy of the attempt
+// (effectiveAttempts), saying when a value came from another copy, so two copies never disagree.
+const judgedLines = effective => (r, own) => {
+  const a = effective.get(own.attempt_id);
+  // A value comes from another copy only if that copy changed it later than this one did.
+  const later = key => (a[key] || '') > (own[key] || '');
+  const fromMark = later('classification_updated_at') ? ` (latest change, made in ${a.from_classification})` : '';
+  const fromIssue = later('issue_updated_at') ? ` (latest change, made in ${a.from_issue})` : '';
+  return [`Result: ${OUTCOME_TEXT[a.outcome]} · Confidence: ${a.classification || 'none'}${fromMark}`,
+          ...(a.issue ? [`Question issue: ${a.issue}${fromIssue}`]
+            : fromIssue ? [`Question issue: none (withdrawn in ${a.from_issue})`] : [])];
+};
+
 function coachingText(record) {
   const s = record.summary;
+  const judged = judgedLines(effectiveAttempts(record.rounds));
   const out = [
     'NSB practice report (self-contained: every question is written out in full)',
     `Session ${record.session_id} · exported ${record.exported_at.slice(0, 10)} · question catalog ${record.catalog_release}`,
@@ -641,7 +683,7 @@ function coachingText(record) {
     '  (in a match only the team that won the toss-up hears it). Left-out questions had a problem found in screening and are',
     '  not counted. Confidence in a historical round was chosen in the review after the round.');
   record.rounds.forEach(r => {
-    if (r.mode === 'historical_round') { historicalCoaching(out, r, record.rounds.length); return; }
+    if (r.mode === 'historical_round') { historicalCoaching(out, r, record.rounds.length, judged); return; }
     out.push('', '='.repeat(60),
       `Round ${r.sequence} of ${record.rounds.length} · ${r.mode === 'topic_drill' ? 'Topic drill' : r.mode} · ${r.status === 'finished' ? 'finished' : 'left early'}`,
       `Round ID ${r.round_id} · ${r.subject} · Topic: ${r.topic.name}${r.round_type ? ` · ${r.round_type} round` : ''}`,
@@ -662,8 +704,7 @@ function coachingText(record) {
         `Player's answer: ${a.response.kind === 'choice' ? `${a.response.choice}) ${a.response.text}`
           : a.response.kind === 'self_assessed' ? 'not recorded (short answer, self-assessed)'
           : a.outcome === 'passed' ? 'none (passed)' : 'none (skipped)'}`,
-        `Result: ${OUTCOME_TEXT[a.outcome]} · Confidence: ${a.classification || 'none'}`,
-        ...(a.issue ? [`Question issue: ${a.issue}`] : []));
+        ...judged(r, a));
     });
   });
   return out.join('\n');
@@ -673,7 +714,7 @@ const playerAnswer = a => a.response.kind === 'choice' ? `${a.response.choice}) 
   : a.response.kind === 'self_assessed' ? 'not recorded (short answer, self-assessed)'
   : a.outcome === 'passed' ? 'none (passed)' : 'none (skipped)';
 
-function historicalCoaching(out, r, count) {
+function historicalCoaching(out, r, count, judged) {
   const status = { finished: 'finished', in_progress: 'in progress (saved, not finished)', left_early: 'left before the end' };
   const named = list => list.map(x => `${x.role === 'tossup' ? 'Toss-up' : 'Bonus'} ${x.number}`).join(', ');
   const leftOut = r.slots.filter(x => x.status === 'left_out');
@@ -686,7 +727,7 @@ function historicalCoaching(out, r, count) {
       (r.not_reached ? ` · not reached ${r.not_reached}` : ''),
     ...(r.forked_from ? [`Split-off copy of ${r.forked_from.play_id} (from its save ${r.forked_from.save_seq}): a save failed or ` +
       'another tab changed the saved round. Answers marked "shared" are the same attempts as in that copy (same attempt ID) ' +
-      'and are counted once in the totals; the latest change to each wins.'] : []),
+      'and are counted once. Confidence and question issues show the latest change made in either copy.'] : []),
     ...(leftOut.length ? [`Left out in screening (not counted): ${named(leftOut)}`] : []),
     ...(notReached.length ? [`Not reached: ${notReached.length} question${notReached.length === 1 ? '' : 's'}, ` +
       `from ${named(notReached.slice(0, 1))} to the end of the round`] : []),
@@ -704,7 +745,6 @@ function historicalCoaching(out, r, count) {
       ...(q.options ? Object.entries(q.options).map(([l, t]) => `  ${l}) ${t}`) : []),
       `Official answer: ${q.answer}`,
       `Player's answer: ${playerAnswer(a)}`,
-      `Result: ${OUTCOME_TEXT[a.outcome]} · Confidence: ${a.classification || 'none'}`,
-      ...(a.issue ? [`Question issue: ${a.issue}`] : []));
+      ...judged(r, a));
   });
 }
