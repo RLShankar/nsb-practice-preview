@@ -4,19 +4,63 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>NSB Drills (Preview)</title>
+  <title>NSB Practice (Preview)</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="drills.css">
 </head>
 <body>
   <header class="top">
-    <span class="top-title">NSB Drills</span>
+    <span class="top-title">NSB Practice</span>
     <span class="preview">Preview</span>
   </header>
 
   <main>
+    <!-- Home: choose a mode -->
+    <section id="screen-home" hidden>
+      <h1 tabindex="-1">How do you want to practice?</h1>
+      <div class="stack">
+        <button id="go-rounds" class="topic mode" type="button">
+          <span class="topic-name">Historical Rounds</span>
+          <span class="topic-left">Whole official rounds in their original order: toss-ups and bonuses, untimed.</span>
+        </button>
+        <button id="go-drills" class="topic mode" type="button">
+          <span class="topic-name">Practice Rounds</span>
+          <span class="topic-left">Topic drills: five questions at a time, by subject and topic.</span>
+        </button>
+      </div>
+      <div id="home-session"></div>
+    </section>
+
+    <!-- Historical rounds: the list -->
+    <section id="screen-rounds" hidden>
+      <button id="rounds-home" class="link back" type="button">← Home</button>
+      <h1 tabindex="-1">Historical rounds</h1>
+      <p class="lead">Complete official rounds from past competitions, in the original order. Untimed.
+        Every bonus is played, whatever happens on its toss-up. (In a match, only the team that wins the toss-up hears
+        the bonus.)</p>
+      <h2 class="level">Middle school</h2>
+      <div id="round-list" class="stack"></div>
+      <p class="note">High school rounds are not available yet.</p>
+      <p class="note">Official questions, screened by computer and AI, but not checked one by one by a person. A few
+        questions with problems were left out; each keeps its place in the round and is not counted. Older rounds keep
+        their original wording, so a few facts may have changed since.</p>
+      <p class="note">Your progress in a round is saved in this browser, on this device only, so you can stop and resume.
+        Nothing is sent anywhere.</p>
+      <button id="rounds-clear" class="btn" type="button">Clear all saved rounds</button>
+      <div id="rounds-clear-confirm" class="confirm" hidden>
+        <span>Clear every saved round from this device? Export any you want to keep first.</span>
+        <div class="row">
+          <button id="rounds-clear-yes" class="btn" type="button">Clear all</button>
+          <button id="rounds-clear-no" class="btn" type="button">Keep</button>
+        </div>
+      </div>
+      <p id="rounds-note" class="note" role="status"></p>
+      <p id="rounds-error" class="lead" hidden>The rounds could not be loaded. Check your connection and reload the page.</p>
+    </section>
+
     <!-- Choose a subject and level -->
     <section id="screen-subjects" hidden>
+      <button id="subjects-home" class="link back" type="button">← Home</button>
       <h1 tabindex="-1">Pick a subject</h1>
       <p class="lead">Five questions from National Science Bowl rounds. Play solo, or have a coach read aloud.</p>
       <div id="subject-list"></div>
@@ -53,7 +97,7 @@
           <button id="session-download" class="btn" type="button">Download (JSON)</button>
         </div>
         <div id="session-confirm" class="confirm" hidden>
-          <span>Start a new session? This clears the finished rounds and which questions were seen.</span>
+          <span>Start a new session? This clears the finished rounds and which questions were seen. Saved historical rounds stay on this device until you clear them from the round list.</span>
           <div class="row">
             <button id="session-new-yes" class="btn" type="button">Clear and start over</button>
             <button id="session-new-no" class="btn" type="button">Keep</button>
@@ -82,7 +126,7 @@
         <button id="leave" class="link" type="button">Leave round</button>
       </div>
       <div id="leave-confirm" class="confirm" hidden>
-        <span>Leave this round? It will not count in the score, but the questions answered so far stay in this
+        <span id="leave-text">Leave this round? It will not count in the score, but the questions answered so far stay in this
           session's coaching report and download until you tap New session.</span>
         <div class="row">
           <button id="leave-yes" class="btn" type="button">Leave</button>
@@ -90,6 +134,8 @@
         </div>
       </div>
 
+      <p id="q-gap" class="gap" hidden></p>
+      <p id="q-role" class="role" hidden></p>
       <h1 id="q-text" class="question" tabindex="-1"></h1>
       <div id="q-options" class="stack"></div>
       <p id="q-prompt" class="prompt">Say your answer first.</p>
@@ -153,6 +199,41 @@
       <p id="copy-session-note" class="note"></p>
       <p id="copy-note" class="note" role="status"></p>
       <textarea id="copy-text" rows="13" readonly aria-label="Copied results" hidden></textarea>
+    </section>
+
+    <!-- Historical round: scores, review and marks -->
+    <section id="screen-hresults" hidden>
+      <p id="h-title" class="subject-label"></p>
+      <h1 id="h-score" class="score" tabindex="-1"></h1>
+      <p id="h-split" class="lead"></p>
+      <p id="h-status" class="note"></p>
+      <p id="h-left-out" class="note"></p>
+      <div class="row">
+        <button id="h-rounds" class="btn primary" type="button">All rounds</button>
+        <button id="h-home" class="btn" type="button">Home</button>
+      </div>
+
+      <h2>Review</h2>
+      <p class="note">Optional: mark how each question went. Marks never change the score. They are saved, so you can
+        finish later from the round list.</p>
+      <div class="row" role="group" aria-label="Which questions to show">
+        <button id="h-show-all" class="btn" type="button" aria-pressed="true">All</button>
+        <button id="h-show-misses" class="btn" type="button" aria-pressed="false">Misses and passes</button>
+      </div>
+      <div id="h-review" class="stack"></div>
+
+      <h2>Export</h2>
+      <div class="row">
+        <button id="h-copy" class="btn" type="button">Copy round</button>
+        <button id="h-coach" class="btn" type="button">Copy for coaching</button>
+      </div>
+      <div class="row">
+        <button id="h-download" class="btn" type="button">Download (JSON)</button>
+      </div>
+      <p class="note">“Copy for coaching” and “Download” include every round played since this page was opened. Nothing is
+        sent anywhere.</p>
+      <p id="h-note" class="note" role="status"></p>
+      <textarea id="h-text" rows="13" readonly aria-label="Copied results" hidden></textarea>
     </section>
 
     <p id="loading" class="lead">Loading questions…</p>

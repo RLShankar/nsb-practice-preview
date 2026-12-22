@@ -1,0 +1,2355 @@
+{
+ "release": "nsb-rounds-2026-12-21",
+ "source_version": "ms-family-screen-01",
+ "note": "Official National Science Bowl rounds in original order. Screened by computer and AI, not checked by a person. Left-out slots keep their place and are not counted.",
+ "rounds": [
+  {
+   "id": "2011-MS-Rd5",
+   "year": 2011,
+   "level": "MS",
+   "round": "5",
+   "printed": {
+    "TU": 25,
+    "BN": 25
+   },
+   "slots": [
+    {
+     "number": 1,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-1",
+     "omitted": "screening"
+    },
+    {
+     "number": 1,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-1",
+     "subject": "Math",
+     "question": "You have a right circular cylinder with a radius of 6 inches and a height of 6 inches. You drop a ball with a radius of 3 inches into the cylinder. How much empty space, in cubic inches and in terms of π, remains in the cylinder?",
+     "options": null,
+     "answer": "180π",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 2,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-2",
+     "omitted": "screening"
+    },
+    {
+     "number": 2,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-2",
+     "subject": "Earth & Space",
+     "question": "Which of the following pairs of rocks are formed by volcanic froth creating a vesicular texture?",
+     "options": {
+      "W": "Obsidian (read as: ohb-SI-dee-ahn) and pumice",
+      "X": "Pumice and scoria",
+      "Y": "Scoria and shale",
+      "Z": "Feldspar and quartz"
+     },
+     "answer": "X) PUMICE AND SCORIA",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 3,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-3",
+     "subject": "Energy",
+     "question": "Which of the following statements is NOT true about modern evaporative coolers?",
+     "options": {
+      "W": "They cool the air through the evaporation of water",
+      "X": "They produce an odor of algae",
+      "Y": "They are well suited for climates where the air is hot and the humidity is low",
+      "Z": "They provide little thermal comfort in highly humid climates"
+     },
+     "answer": "X) THEY PRODUCE AN ODOR OF ALGAE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 3,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-3",
+     "subject": "Energy",
+     "question": "What kind of device is powered by moving water but is different from traditional hydropower turbines in that it is placed directly in a river, ocean, or tidal current?",
+     "options": null,
+     "answer": "HYDROKINETIC TURBINE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-4",
+     "subject": "Physical Science",
+     "question": "Which of the following is NOT a naturally occurring polymer?",
+     "options": {
+      "W": "Protein",
+      "X": "Cellulose",
+      "Y": "Sucrose",
+      "Z": "Deoxyribonucleic (read as: dee-OHK-si-ry-bōe-NUH-kleye-ik) acid"
+     },
+     "answer": "Y) SUCROSE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-4",
+     "subject": "Physical Science",
+     "question": "Which of the following is closest to the theoretical mechanical advantage of a screw with a mean diameter of 1 centimeter and a lead of 2 millimeters?",
+     "options": {
+      "W": "2",
+      "X": "5",
+      "Y": "8",
+      "Z": "16"
+     },
+     "answer": "Z) 16",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-5",
+     "subject": "Life Science",
+     "question": "What structural component of the cell cytoskeleton is shaped like a hollow tube?",
+     "options": null,
+     "answer": "MICROTUBULE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-5",
+     "subject": "Life Science",
+     "question": "By name or number, identify all of the following four choices that are NOT considered lipids: 1) cholesterol, 2) steroids, 3) cellulose, 4) sex hormones.",
+     "options": null,
+     "answer": "CELLULOSE (ACCEPT: 3)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-6",
+     "subject": "Math",
+     "question": "Which of the following lines has the steepest slope?",
+     "options": {
+      "W": "y = 2x – 4",
+      "X": "-x + y = 4",
+      "Y": "2y = 3x + 8",
+      "Z": "4y = 5x + 12"
+     },
+     "answer": "W) y = 2x – 4",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-6",
+     "subject": "Math",
+     "question": "What is the surface area, in square feet, of a box that measures half of a foot by half of a foot by a quarter of a foot?",
+     "options": null,
+     "answer": "1",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-7",
+     "subject": "General Science",
+     "question": "You want to chill a can of soda. You should place it in a bucket filled with which of the following for it to chill the fastest?",
+     "options": {
+      "W": "Ice",
+      "X": "Fresh water and ice",
+      "Y": "Ice with salt",
+      "Z": "Salty water and ice"
+     },
+     "answer": "Z) SALTY WATER AND ICE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-7",
+     "subject": "General Science",
+     "question": "What is the name of the process that causes an electrical current in a changing magnetic field?",
+     "options": null,
+     "answer": "ELECTROMAGNETIC INDUCTION (ACCEPT: INDUCTION)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-8",
+     "subject": "Earth & Space",
+     "question": "Which of the following is the name of the glacial deposit that is formed as a stream flows underneath a glacier?",
+     "options": {
+      "W": "Drumlin",
+      "X": "Kame (read as: CAME)",
+      "Y": "Esker",
+      "Z": "Erratic"
+     },
+     "answer": "Y) ESKER",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-8",
+     "subject": "Earth & Space",
+     "question": "Which of the following best represents why two igneous rocks may have the same minerals but different names?",
+     "options": {
+      "W": "Found in different places",
+      "X": "Different sizes",
+      "Y": "Different colors",
+      "Z": "Different textures"
+     },
+     "answer": "Z) DIFFERENT TEXTURES",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-9",
+     "subject": "General Science",
+     "question": "A pure tone is played softly, and then the volume is increased. Which of the following statements best describes what occurs with respect to the sound waves given off when the volume is increased?",
+     "options": {
+      "W": "The amplitude increases",
+      "X": "The frequency increases",
+      "Y": "The amplitude decreases",
+      "Z": "The frequency decreases"
+     },
+     "answer": "W) THE AMPLITUDE INCREASES",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-9",
+     "subject": "General Science",
+     "question": "By name or number, identify all of the following four choices that are amorphous solids: 1) glass, 2) rubber, 3) ice, 4) wax.",
+     "options": null,
+     "answer": "GLASS, RUBBER, AND WAX (ACCEPT: 1, 2, AND 4)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-10",
+     "omitted": "screening"
+    },
+    {
+     "number": 10,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-10",
+     "subject": "Life Science",
+     "question": "The light-dependent reactions of photosynthesis occur on which membrane-bound compartment inside chloroplasts?",
+     "options": null,
+     "answer": "THYLAKOID",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 11,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-11",
+     "subject": "General Science",
+     "question": "In what direction does an observer have to look in order to see Venus at sunset?",
+     "options": null,
+     "answer": "WEST",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 11,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-11",
+     "subject": "General Science",
+     "question": "Which of the following serves as the reproductive location for the American eel?",
+     "options": {
+      "W": "Baltic Sea",
+      "X": "Sargasso Sea",
+      "Y": "Pacific Ocean",
+      "Z": "Hudson Bay"
+     },
+     "answer": "X) SARGASSO SEA",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 12,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-12",
+     "subject": "Math",
+     "question": "The point (-3, -2) is reflected through the line y = -x. What are the coordinates of its image?",
+     "options": null,
+     "answer": "(2, 3)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 12,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-12",
+     "omitted": "screening"
+    },
+    {
+     "number": 13,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-13",
+     "subject": "Physical Science",
+     "question": "How many valence electrons do the alkaline earth metals possess?",
+     "options": null,
+     "answer": "2",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 13,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-13",
+     "subject": "Physical Science",
+     "question": "By name or number, rank the following five substances from lowest to highest on the pH scale: 1) water, 2) soap, 3) stomach acid, 4) blood, 5) soda pop.",
+     "options": null,
+     "answer": "STOMACH ACID, SODA POP, WATER, BLOOD, SOAP (ACCEPT: 3, 5, 1, 4, 2)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-14",
+     "subject": "Life Science",
+     "question": "What is the name of the junction between two neurons?",
+     "options": null,
+     "answer": "SYNAPSE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-14",
+     "subject": "Life Science",
+     "question": "If a cell is placed in a hypotonic solution, what effect will osmosis have on the cell?",
+     "options": {
+      "W": "It will remain the same",
+      "X": "It will become turgid or lyse",
+      "Y": "It will lose ions",
+      "Z": "It will shrivel or plasmolyze"
+     },
+     "answer": "X) IT WILL BECOME TURGID OR LYSE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-15",
+     "subject": "General Science",
+     "question": "A student waters a plant with salt water and measures growth over the course of two weeks. She creates a graph of her data. Which variables should she put on the x and y axes?",
+     "options": {
+      "W": "Time on the x axis and amount of salt on the y axis",
+      "X": "Amount of salt on the x axis and plant size on the y axis",
+      "Y": "Plant size on the x axis and time on the y axis",
+      "Z": "Time on the x axis and plant size on the y axis"
+     },
+     "answer": "Z) TIME ON THE X AXIS AND PLANT SIZE ON THE Y AXIS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-15",
+     "subject": "General Science",
+     "question": "If a Celsius thermometer shows a temperature reading of 41o, which of the following is the closest temperature in degrees Fahrenheit?",
+     "options": {
+      "W": "97",
+      "X": "102",
+      "Y": "106",
+      "Z": "111"
+     },
+     "answer": "Y) 106",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-16",
+     "subject": "Physical Science",
+     "question": "Which of the following mixtures is made of liquids that are miscible?",
+     "options": {
+      "W": "Salad dressing",
+      "X": "Pizza",
+      "Y": "Gasoline",
+      "Z": "Water"
+     },
+     "answer": "Y) GASOLINE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-16",
+     "subject": "Physical Science",
+     "question": "If you suspend two empty aluminum soda cans next to each other and blow quickly between them, how will the cans move with respect to each other?",
+     "options": null,
+     "answer": "THEY WILL MOVE TOWARDS EACH OTHER",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-17",
+     "subject": "Earth & Space",
+     "question": "Where is the water along a stream's meander expected to move most quickly?",
+     "options": {
+      "W": "Along the bottom waters",
+      "X": "Along the surface waters",
+      "Y": "Along the outside bank",
+      "Z": "Along the inside bank"
+     },
+     "answer": "Y) ALONG THE OUTSIDE BANK",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-17",
+     "subject": "Earth & Space",
+     "question": "Igneous rocks that contain the last minerals to crystallize from magma, and consist mainly of sodium and potassium feldspars and quartz are said to have which of the following compositions?",
+     "options": {
+      "W": "Lithic",
+      "X": "Mafic",
+      "Y": "Felsic",
+      "Z": "Gneissic (read as: NYS-ik)"
+     },
+     "answer": "Y) FELSIC",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-18",
+     "subject": "Physical Science",
+     "question": "Four identical 4 ohm resistors are connected in series. What is the total resistance in ohms?",
+     "options": null,
+     "answer": "16",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-18",
+     "subject": "Physical Science",
+     "question": "In 1986, the Chernobyl nuclear power plant released several radioactive isotopes into the environment. Which of the following radioactive isotopes is most likely to have replaced the calcium in the bones of people who lived near Chernobyl?",
+     "options": {
+      "W": "Strontium",
+      "X": "Iodine",
+      "Y": "Cesium",
+      "Z": "Plutonium"
+     },
+     "answer": "W) STRONTIUM",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-19",
+     "subject": "Energy",
+     "question": "What is the term for the solid, organic by-products of wastewater treatment?",
+     "options": null,
+     "answer": "BIOSOLIDS (ACCEPT: TREATED SLUDGE)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-19",
+     "subject": "Energy",
+     "question": "Which of the following is NOT a benefit of using biosolids in compost?",
+     "options": {
+      "W": "They retain moisture",
+      "X": "They have nutrient-rich composition",
+      "Y": "They promote microbial diversity",
+      "Z": "They generate bioaerosols which add additional nutrients into nearby soils"
+     },
+     "answer": "Z) THEY GENERATE BIOAEROSOLS WHICH ADD ADDITIONAL NUTRIENTS INTO NEARBY SOILS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-20",
+     "subject": "Math",
+     "question": "Which of the following angles in degrees cannot be constructed using only compass and straightedge?",
+     "options": {
+      "W": "15",
+      "X": "20",
+      "Y": "30",
+      "Z": "45"
+     },
+     "answer": "X) 20",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-20",
+     "subject": "Math",
+     "question": "Consider the line y = 2x + 1. For what values of x will x and y have the same sign?",
+     "options": null,
+     "answer": "x IS LESS THAN -½ OR x IS GREATER THAN 0",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-21",
+     "subject": "Earth & Space",
+     "question": "Soils that have an abundance of which of the following generally have the greatest rate of permeability?",
+     "options": {
+      "W": "Sand",
+      "X": "Silt",
+      "Y": "Clay",
+      "Z": "Humus"
+     },
+     "answer": "W) SAND",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-21",
+     "subject": "Earth & Space",
+     "question": "Titan, one of Saturn’s moons, has an average temperature far below the triple point of water. Instead, it has solid, liquid, and vapor phases of what compound?",
+     "options": null,
+     "answer": "METHANE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-22",
+     "subject": "Physical Science",
+     "question": "What is the SI unit of inductance?",
+     "options": null,
+     "answer": "HENRY",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-22",
+     "subject": "Physical Science",
+     "question": "If a car goes from 0 to 20 meters per second in 8 seconds, providing your answer as a decimal to the nearest tenth, what is its average acceleration in meters per second squared?",
+     "options": null,
+     "answer": "2.5",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-23",
+     "subject": "Earth & Space",
+     "question": "What occurs when air is rapidly superheated by lightning and expands, cools, and then contracts?",
+     "options": null,
+     "answer": "THUNDER",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-23",
+     "subject": "Earth & Space",
+     "question": "Due to the presence of folds in the Appalachian Mountains, what type of drainage would you expect to find there?",
+     "options": null,
+     "answer": "TRELLIS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 24,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-24",
+     "subject": "Energy",
+     "question": "Which of the following animals requires the most energy to survive?",
+     "options": {
+      "W": "Marmot",
+      "X": "Lizard",
+      "Y": "Salmon",
+      "Z": "Frog"
+     },
+     "answer": "W) MARMOT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 24,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-24",
+     "subject": "Energy",
+     "question": "Name two radioactive isotopes released from the Fukushima Daiici nuclear power plant, crippled by the March 11, 2011 earthquake and tsunami.",
+     "options": null,
+     "answer": "IODINE-131 AND CESIUM-137 (ACCEPT: IODINE-132, CESIUM-134, TELLURIUM-132)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 25,
+     "role": "TU",
+     "id": "2011-MS-Rd5-TU-25",
+     "subject": "Life Science",
+     "question": "Which of the following best describes a karyotype (read as: KAH-ree-oh-typ)?",
+     "options": {
+      "W": "A region of the chromosome where the two sister chromatids are held together",
+      "X": "An organized visual profile of the chromosomes",
+      "Y": "Chromosomes that occur singly",
+      "Z": "Chromosomes found in mitochondria (read as: my-toh-KOHN-dree-ah) and chloroplasts"
+     },
+     "answer": "X) AN ORGANIZED VISUAL PROFILE OF THE CHROMOSOMES",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 25,
+     "role": "BN",
+     "id": "2011-MS-Rd5-BN-25",
+     "subject": "Life Science",
+     "question": "For which of the following situations would active transport be required?",
+     "options": {
+      "W": "Movement of ethanol across a cell membrane",
+      "X": "Releasing oxygen produced by photosynthesis",
+      "Y": "Releasing carbon dioxide produced by respiration",
+      "Z": "Moving molecules against a concentration gradient"
+     },
+     "answer": "Z) MOVING MOLECULES AGAINST A CONCENTRATION GRADIENT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    }
+   ]
+  },
+  {
+   "id": "2015-MS-Rd15",
+   "year": 2015,
+   "level": "MS",
+   "round": "15A",
+   "printed": {
+    "TU": 23,
+    "BN": 23
+   },
+   "slots": [
+    {
+     "number": 1,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-1",
+     "subject": "Energy",
+     "question": "Which of the following elements would one be likely to find in a catalytic converter?",
+     "options": {
+      "W": "Calcium",
+      "X": "Thorium",
+      "Y": "Palladium",
+      "Z": "Neodymium"
+     },
+     "answer": "Y) PALLADIUM",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 1,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-1",
+     "omitted": "screening"
+    },
+    {
+     "number": 2,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-2",
+     "subject": "General Science",
+     "question": "How many bones can you find in the body of a Chondrichthyan [kon-drik-thee-uhn]?",
+     "options": null,
+     "answer": "ZERO",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 2,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-2",
+     "subject": "General Science",
+     "question": "What is the term for the circular movement of bodily extremities?",
+     "options": {
+      "W": "Rotation",
+      "X": "Elevation",
+      "Y": "Circumduction",
+      "Z": "Extension"
+     },
+     "answer": "Y) CIRCUMDUCTION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 3,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-3",
+     "omitted": "screening"
+    },
+    {
+     "number": 3,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-3",
+     "subject": "Earth & Space",
+     "question": "Which of the following ores is NOT a sulfide?",
+     "options": {
+      "W": "Pyrite",
+      "X": "Galena",
+      "Y": "Sphalerite",
+      "Z": "Barite"
+     },
+     "answer": "Z) BARITE",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 4,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-4",
+     "subject": "Physical Science",
+     "question": "What value, in regard to the electron, did J.J. Thompson discover?",
+     "options": null,
+     "answer": "CHARGE-TO-MASS RATIO",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-4",
+     "subject": "Physical Science",
+     "question": "What class of lever is typified by a pair of tweezers?",
+     "options": null,
+     "answer": "THIRD CLASS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-5",
+     "subject": "Life Science",
+     "question": "What is the main excitatory neurotransmitter in the human neuromuscular junction?",
+     "options": null,
+     "answer": "ACETYLCHOLINE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-5",
+     "subject": "Life Science",
+     "question": "Most of the growth in a plant is due to which of the following?",
+     "options": {
+      "W": "Cell elongation",
+      "X": "Cell division",
+      "Y": "Cell differentiation",
+      "Z": "Morphogenesis"
+     },
+     "answer": "W) CELL ELONGATION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-6",
+     "subject": "Math",
+     "question": "A combination lock requires 3 numbers to open the lock. The lock uses numbers one through 9. If you are allowed to repeat numbers, how many combinations could there be?",
+     "options": null,
+     "answer": "729",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-6",
+     "subject": "Math",
+     "question": "If a prism has 18 edges, how many vertices does it have?",
+     "options": null,
+     "answer": "12",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-7",
+     "subject": "Physical Science",
+     "question": "A child is holding a helium-filled balloon in an enclosed car. If the car suddenly accelerates in the positive x direction, in what direction will the balloon lean?",
+     "options": null,
+     "answer": "POSITIVE X DIRECTION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-7",
+     "subject": "Physical Science",
+     "question": "What principle states that no two electrons can occupy the same quantum state?",
+     "options": null,
+     "answer": "PAULI EXCLUSION PRINCIPLE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-8",
+     "subject": "Energy",
+     "question": "Which of the following is NOT an important step in natural gas processing and treatment?",
+     "options": {
+      "W": "Dehydration",
+      "X": "Oxygen extraction",
+      "Y": "Methane separation",
+      "Z": "Fractionation"
+     },
+     "answer": "X) OXYGEN EXTRACTION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-8",
+     "subject": "Energy",
+     "question": "Mercaptan is added to what energy resource to give it an odor?",
+     "options": null,
+     "answer": "NATURAL GAS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-9",
+     "subject": "Earth & Space",
+     "question": "The 21-centimeter radiation is characteristic of what element that is commonly found in interstellar space?",
+     "options": null,
+     "answer": "HYDROGEN",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-9",
+     "subject": "Earth & Space",
+     "question": "What gas is most common in the atmosphere of Venus?",
+     "options": {
+      "W": "Nitrogen",
+      "X": "Carbon dioxide",
+      "Y": "Sulfuric acid",
+      "Z": "Hydrogen fluoride"
+     },
+     "answer": "X) CARBON DIOXIDE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-10",
+     "subject": "General Science",
+     "question": "If the temperature of a surface is below the freezing point of water, instead of dew formation, ice crystals will deposit on the surface. What are these ice formations called?",
+     "options": null,
+     "answer": "HOAR FROST",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-10",
+     "subject": "General Science",
+     "question": "Odontoceti and Mysticeti are terms given to:",
+     "options": {
+      "W": "Whales, based on the structure of their mouths",
+      "X": "Crustaceans, based on their reproductive patterns",
+      "Y": "Marine mammals, based on their feeding behaviors",
+      "Z": "Marine invertebrates, based on hibernation periods"
+     },
+     "answer": "W) WHALES, BASED ON THE STRUCTURE OF THEIR MOUTHS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 11,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-11",
+     "subject": "Life Science",
+     "question": "Radioactive iodine is used to image what organ?",
+     "options": null,
+     "answer": "THYROID",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 11,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-11",
+     "omitted": "screening"
+    },
+    {
+     "number": 12,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-12",
+     "subject": "Math",
+     "question": "Which of the following is not a triangle congruence theorem?",
+     "options": {
+      "W": "Side-side-side",
+      "X": "Side-side-angle",
+      "Y": "Side-angle-side",
+      "Z": "Angle-angle-side"
+     },
+     "answer": "X) SIDE-SIDE-ANGLE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 12,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-12",
+     "subject": "Math",
+     "question": "A woman drove to work at an average speed of 40 miles per hour and returned along the same route at 30 miles per hour. Expressing your answer as a mixed fraction, if her total traveling time was 1 hour, what was the total number of miles in the round trip?",
+     "options": null,
+     "answer": "34 2/7",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 13,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-13",
+     "subject": "Energy",
+     "question": "Order the following sectors from least to greatest in terms of U.S. coal consumption: 1) Heating; 2) Electricity; 3) Industry.",
+     "options": null,
+     "answer": "1, 3, 2",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 13,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-13",
+     "subject": "Energy",
+     "question": "Mixed oxide fuels are a form of fuel used in what method of energy production?",
+     "options": null,
+     "answer": "NUCLEAR",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-14",
+     "subject": "Math",
+     "question": "What is 76 times 84?",
+     "options": null,
+     "answer": "6384",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-14",
+     "subject": "Math",
+     "question": "At the start of camp, Gracie scored 78 on her pre-test. At the end of the week, she scored 84 on her post test. Rounded to the nearest tenth of a percent, what is her percent increase?",
+     "options": null,
+     "answer": "7.7",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-15",
+     "subject": "General Science",
+     "question": "Which of the following toxins is produced by Aspergillus flavus and can be found on contaminated peanuts?",
+     "options": {
+      "W": "Atropine",
+      "X": "Taxol",
+      "Y": "Sarin",
+      "Z": "Aflatoxin"
+     },
+     "answer": "Z) AFLATOXIN",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-15",
+     "subject": "General Science",
+     "question": "Aside from carbon, which of the following elements can one find in Teflon?",
+     "options": {
+      "W": "Oxygen",
+      "X": "Chlorine",
+      "Y": "Fluorine",
+      "Z": "Nitrogen"
+     },
+     "answer": "Y) FLUORINE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-16",
+     "subject": "Life Science",
+     "question": "By what process does a mother cell split into four haploid daughter cells?",
+     "options": null,
+     "answer": "MEIOSIS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-16",
+     "subject": "Life Science",
+     "question": "In genetics, what is the general term for the type of cross between the F1 generation of unknown genotype and a homozygous recessive organism?",
+     "options": null,
+     "answer": "TEST CROSS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-17",
+     "subject": "Physical Science",
+     "question": "If a car is traveling at a constant velocity of 2.5 meters per second, how far, in meters, will it have traveled in 15 seconds?",
+     "options": null,
+     "answer": "37.5",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-17",
+     "subject": "Physical Science",
+     "question": "Which of the following substances would show the Tyndall effect?",
+     "options": {
+      "W": "Blood",
+      "X": "Air",
+      "Y": "Gasoline",
+      "Z": "Salt water"
+     },
+     "answer": "W) BLOOD",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-18",
+     "subject": "Earth & Space",
+     "question": "What term describes a region where fresh water flows to the surface from underground?",
+     "options": {
+      "W": "Aquifer",
+      "X": "Artesian",
+      "Y": "Spring",
+      "Z": "Geyser"
+     },
+     "answer": "Y) SPRING",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-18",
+     "subject": "Earth & Space",
+     "question": "What effect refers to cities that have hotter temperatures than nearby areas?",
+     "options": null,
+     "answer": "HEAT ISLAND (ACCEPT: URBAN HEAT ISLAND)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-19",
+     "subject": "Physical Science",
+     "question": "If you double the mass of a cart while it is undergoing a constant unbalanced force, the acceleration will be:",
+     "options": {
+      "W": "Doubled",
+      "X": "Quadrupled",
+      "Y": "Halved",
+      "Z": "Quartered"
+     },
+     "answer": "Y) HALVED",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-19",
+     "subject": "Physical Science",
+     "question": "Which of the following electromagnetic waves has a shorter wavelength than visible light?",
+     "options": {
+      "W": "Radar",
+      "X": "Infrared",
+      "Y": "Ultraviolet",
+      "Z": "Microwave"
+     },
+     "answer": "Y) ULTRAVIOLET",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-20",
+     "subject": "Earth & Space",
+     "question": "Yardangs are formed by what erosional agent?",
+     "options": null,
+     "answer": "WIND",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-20",
+     "subject": "Earth & Space",
+     "question": "The red color in the rocks of southern Utah is caused by oxides of what element?",
+     "options": null,
+     "answer": "IRON",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-21",
+     "subject": "General Science",
+     "question": "An autoclave would often be used by which of the following scientists?",
+     "options": {
+      "W": "Cosmologist",
+      "X": "Microbiologist",
+      "Y": "Paleontologist",
+      "Z": "Philologist"
+     },
+     "answer": "X) MICROBIOLOGIST",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-21",
+     "subject": "General Science",
+     "question": "What genus of protists are well known for their pseudopodia and are part of the phylum Rhizopoda [rye-zoh-poh-duh]?",
+     "options": null,
+     "answer": "AMOEBA",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-22",
+     "subject": "Math",
+     "question": "For a weekend trip, you pack the following: three different shirts, three different pairs of shorts, two different belts, and one pair of shoes. How many unique outfits can you make using one of each article of clothing?",
+     "options": null,
+     "answer": "18",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-22",
+     "subject": "Math",
+     "question": "What is the sum of the integers between 90 and 99, inclusive?",
+     "options": null,
+     "answer": "945",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "TU",
+     "id": "2015-MS-Rd15-TU-23",
+     "subject": "Life Science",
+     "question": "What structural carbohydrate is found in the cell walls of fungi and the exoskeletons of arthropods?",
+     "options": null,
+     "answer": "CHITIN",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "BN",
+     "id": "2015-MS-Rd15-BN-23",
+     "subject": "Life Science",
+     "question": "What effect occurs when a population is greatly reduced by events such as a natural disaster and causes certain alleles to be overrepresented?",
+     "options": null,
+     "answer": "BOTTLENECK EFFECT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    }
+   ]
+  },
+  {
+   "id": "2018-MS-Rd4",
+   "year": 2018,
+   "level": "MS",
+   "round": "4A",
+   "printed": {
+    "TU": 23,
+    "BN": 23
+   },
+   "slots": [
+    {
+     "number": 1,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-1",
+     "subject": "Earth & Space",
+     "question": "What is the term for a body that is so massive that light and information cannot escape its gravitational pull?",
+     "options": null,
+     "answer": "BLACK HOLE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 1,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-1",
+     "subject": "Earth & Space",
+     "question": "What parameter of a planet’s orbit is a measure of how closely the orbit approximates a perfect circle?",
+     "options": {
+      "W": "Inclination",
+      "X": "Semi-major axis",
+      "Y": "Radial velocity",
+      "Z": "Eccentricity"
+     },
+     "answer": "Z) ECCENTRICITY",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 2,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-2",
+     "subject": "Life Science",
+     "question": "What element composes the largest percentage of the dry weight of a human being?",
+     "options": null,
+     "answer": "CARBON",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 2,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-2",
+     "subject": "Life Science",
+     "question": "What specialized type of adipose tissue is found in mammalian infants and is solely used for heat production?",
+     "options": null,
+     "answer": "BROWN FAT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 3,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-3",
+     "subject": "Physical Science",
+     "question": "What vector quantity includes both the speed of an object and the direction of its motion?",
+     "options": null,
+     "answer": "VELOCITY",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 3,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-3",
+     "subject": "Physical Science",
+     "question": "A solid composed of an unknown material has a mass of 10 grams and a volume of 4.6 centimeters cubed. To two significant figures and in grams per centimeters cubed, what is the density of this solid?",
+     "options": null,
+     "answer": "2.2",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-4",
+     "subject": "Energy",
+     "question": "What type of nuclear-energy-producing reaction uses hydrogen isotopes like deuterium [doo-TEER-ee-um] and tritium [TRIH-tee-um]?",
+     "options": null,
+     "answer": "FUSION (ACCEPT: NUCLEAR FUSION)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-4",
+     "subject": "Energy",
+     "question": "Scientists across the nation use the Advanced Light Source to study the structures of various samples. At what national lab is this facility located?",
+     "options": null,
+     "answer": "LAWRENCE BERKELEY NATIONAL LAB (ACCEPT: LBNL)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-5",
+     "subject": "Math",
+     "question": "Round 5,137.58 to the nearest ten.",
+     "options": null,
+     "answer": "5,140",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-5",
+     "subject": "Math",
+     "question": "A rhombus has diagonals of length 9 and 32. What is its area?",
+     "options": null,
+     "answer": "144",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-6",
+     "subject": "Earth & Space",
+     "question": "Materials that compose the Earth's crust have densities that are different from the bulk density of the Earth. Which of the following is closest to the average density, in grams per cubic centimeter, of Earth's continental crust?",
+     "options": {
+      "W": "2.7",
+      "X": "3.3",
+      "Y": "4.5",
+      "Z": "5.5"
+     },
+     "answer": "W) 2.7",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-6",
+     "subject": "Earth & Space",
+     "question": "The geologic time scale is divided into eons, eras, periods, epochs [EH-puks], and ages. Which of the following best describes how geologic time is divided in the Phanerozoic Eon?",
+     "options": {
+      "W": "Divisions are based on time periods of equal length",
+      "X": "Divisions are based on evidence of paleoclimates",
+      "Y": "Divisions are based on domination by groups of major fauna",
+      "Z": "Divisions are based on domination by major rock types"
+     },
+     "answer": "Y) DIVISIONS ARE BASED ON DOMINATION BY GROUPS OF MAJOR FAUNA",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-7",
+     "subject": "Life Science",
+     "question": "What molecule is used as the energy currency of the cell due to its high- energy phosphorous-oxygen bonds?",
+     "options": null,
+     "answer": "ADENOSINE TRIPHOSPHATE (ACCEPT: ATP)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-7",
+     "subject": "Life Science",
+     "question": "What specific energetic aspect of a reaction do enzymes reduce?",
+     "options": null,
+     "answer": "ACTIVATION ENERGY (ACCEPT: TRANSITION STATE)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-8",
+     "subject": "Energy",
+     "question": "Scientists at Oak Ridge National Lab are studying the properties of the nuclide nickel-78. If nickel has atomic number 28, how many neutrons does nickel-78 have?",
+     "options": null,
+     "answer": "50",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-8",
+     "subject": "Energy",
+     "question": "Scientists at SLAC [slack] are developing low-cost water-purification devices that generate hydrogen peroxide using solar energy, oxygen, and what other molecule?",
+     "options": null,
+     "answer": "WATER (ACCEPT: H2O)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-9",
+     "subject": "Earth & Space",
+     "question": "Assuming all locations have similar weather conditions, at which of the following locations would you expect a barometer to yield the highest reading?",
+     "options": {
+      "W": "Key West, Florida",
+      "X": "Denver, Colorado",
+      "Y": "Chicago, Illinois",
+      "Z": "Nashville, Tennessee"
+     },
+     "answer": "W) KEY WEST, FLORIDA",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-9",
+     "subject": "Earth & Space",
+     "question": "Oceanic crust ranges in age from newly formed to about 200 million years old. In what area of the ocean floor would you find the oldest crust?",
+     "options": {
+      "W": "Along the rift valley",
+      "X": "Along a continental coastline",
+      "Y": "Within the abyssal plain",
+      "Z": "Adjacent to an atoll"
+     },
+     "answer": "X) ALONG A CONTINENTAL COASTLINE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-10",
+     "subject": "Physical Science",
+     "question": "Kate sips some juice and notices that it is sour. What can she reasonably hypothesize about the juice?",
+     "options": {
+      "W": "It likely contains an acid",
+      "X": "It likely contains a base",
+      "Y": "It would likely neutralize with acetic acid",
+      "Z": "It would likely neutralize with muriatic acid"
+     },
+     "answer": "W) IT LIKELY CONTAINS AN ACID",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-10",
+     "omitted": "screening"
+    },
+    {
+     "number": 11,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-11",
+     "subject": "Math",
+     "question": "What is the volume of a right rectangular prism with dimensions 3 by 4 by 7?",
+     "options": null,
+     "answer": "84",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 11,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-11",
+     "subject": "Math",
+     "question": "A horse on the outer edge of a circular carousel is 40 feet from the center of rotation. A horse on the inner edge is 15 feet from the center. During a ride of 8.5 rotations, to the nearest hundred feet, how much further in linear distance will the outer horse travel than the inner horse?",
+     "options": null,
+     "answer": "1300",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 12,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-12",
+     "omitted": "screening"
+    },
+    {
+     "number": 12,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-12",
+     "subject": "Energy",
+     "question": "Researchers at Lawrence Berkeley National Lab have been studying dendrite formation, a process that limits rechargeable battery life, in next-generation lithium manganese nickel oxide cathodes. These dendrites are primarily composed of what element?",
+     "options": null,
+     "answer": "LITHIUM",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 13,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-13",
+     "subject": "Physical Science",
+     "question": "Which of the following is an example of a chemical change?",
+     "options": {
+      "W": "Cutting a piece of paper",
+      "X": "Boiling water",
+      "Y": "Dissolving table salt in water",
+      "Z": "Burning toast"
+     },
+     "answer": "Z) BURNING TOAST",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 13,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-13",
+     "subject": "Physical Science",
+     "question": "Rank the following three substances in order of increasing viscosity: 1) Honey; 2) Cold water; 3) Hot water.",
+     "options": null,
+     "answer": "3, 2, 1",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-14",
+     "subject": "Life Science",
+     "question": "The structural stability of bone is due to the presence of a highly- mineralized form of what protein?",
+     "options": null,
+     "answer": "COLLAGEN",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-14",
+     "subject": "Life Science",
+     "question": "What type of mimicry [MIH-mik-kree] is demonstrated by the nonvenomous snake eel, which looks like the highly venomous banded sea snake?",
+     "options": null,
+     "answer": "BATESIAN MIMICRY",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-15",
+     "subject": "Earth & Space",
+     "question": "What is the distance, in astronomical units to the nearest whole number, from the Earth to the Sun?",
+     "options": null,
+     "answer": "ONE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-15",
+     "subject": "Earth & Space",
+     "question": "Which of the following lengths, in kilometers, is closest to the average distance covered by a single minute of latitude on Earth's surface?",
+     "options": {
+      "W": "2",
+      "X": "20",
+      "Y": "50",
+      "Z": "100"
+     },
+     "answer": "W) 2",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-16",
+     "subject": "Math",
+     "question": "If a line is perpendicular to the line with equation y = –3x + 4 at the point (1, 1), what is the slope of the perpendicular line?",
+     "options": null,
+     "answer": "1/3",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-16",
+     "subject": "Math",
+     "question": "Identify all of the following 4 numbers that are divisible by 9: 1) 128; 2) 469; 3) 504; 4) 738.",
+     "options": null,
+     "answer": "3 AND 4 (ACCEPT: 504 AND 738)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-17",
+     "subject": "Physical Science",
+     "question": "For any given element, the quantity of what particle is specified by its atomic number?",
+     "options": null,
+     "answer": "PROTONS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-17",
+     "subject": "Physical Science",
+     "question": "Identify all of the following three statements that are true of speed and velocity: 1) The average speed always equals the average velocity; 2) The average speed always equals the magnitude of the average velocity; 3) If a particle's position-versus-time graph is a horizontal line, then both its speed and velocity are zero.",
+     "options": null,
+     "answer": "3",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-18",
+     "subject": "Life Science",
+     "question": "Which of the following structures can be found in an E. coli cell?",
+     "options": {
+      "W": "Endoplasmic reticulum [reh-TIK-yoo-lum]",
+      "X": "Ribosome",
+      "Y": "Mitochondrion",
+      "Z": "Nucleus"
+     },
+     "answer": "X) RIBOSOME",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-18",
+     "subject": "Life Science",
+     "question": "You are looking at a cytological [sigh-toh-LAW-jih-kul] map of a chromosome, which has several points indicated on it. To what do each of these points correspond?",
+     "options": null,
+     "answer": "GENE (ACCEPT: LOCATION OF A GENE, LOCUS, LOCI)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-19",
+     "subject": "Math",
+     "question": "Find the product of the following two radical expressions: 6√3 times 4√3.",
+     "options": null,
+     "answer": "72",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-19",
+     "subject": "Math",
+     "question": "At how many points do the graphs of the following equations intersect? 4x + y = 1 and open parenthesis x + 3 close parenthesis squared plus open parenthesis y – 3 close parenthesis squared = 9",
+     "options": null,
+     "answer": "2",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-20",
+     "subject": "Physical Science",
+     "question": "A body is moving with constant acceleration. In meters per second squared, what is the magnitude of this acceleration if it moves 4 meters in the first second, 7 meters in the next, and 10 meters in the one after that?",
+     "options": null,
+     "answer": "3",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-20",
+     "subject": "Physical Science",
+     "question": "To two significant figures and in newtons, what is the weight of a block on Earth’s surface that has a mass of 0.40 kilograms?",
+     "options": null,
+     "answer": "3.9",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-21",
+     "subject": "Earth & Space",
+     "question": "Which of the following is closest to the percentage of the Moon’s surface that is illuminated by the Sun during Third Quarter?",
+     "options": {
+      "W": "25%",
+      "X": "50%",
+      "Y": "75%",
+      "Z": "100%"
+     },
+     "answer": "X) 50%",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-21",
+     "subject": "Earth & Space",
+     "question": "Identify all of the following three stellar spectral types that can be found in the main sequence: 1) A; 2) G; 3) M.",
+     "options": null,
+     "answer": "ALL",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-22",
+     "subject": "Life Science",
+     "question": "A geneticist has stained the chromosomes of a normal adult human cell to create a karyotype [KAIR-ee-oh-type]. How many autosomal [auto-SOHM-al] chromosomes does she see?",
+     "options": null,
+     "answer": "44",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-22",
+     "omitted": "screening"
+    },
+    {
+     "number": 23,
+     "role": "TU",
+     "id": "2018-MS-Rd4-TU-23",
+     "subject": "Math",
+     "question": "If a right triangle has an exterior angle of measure 165 degrees, what is the degree measure of the larger of its acute interior angles?",
+     "options": null,
+     "answer": "75",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "BN",
+     "id": "2018-MS-Rd4-BN-23",
+     "subject": "Math",
+     "question": "Giving your answer in slope-intercept form, what is the equation of the line that contains the points (–2, 3) and (14, –5)?",
+     "options": null,
+     "answer": "y = (–1/2)x + 2 (ACCEPT: y = –0.5x + 2)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    }
+   ]
+  },
+  {
+   "id": "2020-MS-Rd1",
+   "year": 2020,
+   "level": "MS",
+   "round": "1",
+   "printed": {
+    "TU": 23,
+    "BN": 23
+   },
+   "slots": [
+    {
+     "number": 1,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-1",
+     "subject": "Life Science",
+     "question": "What general series of reactions do cells use to convert the energy in sugar into ATP?",
+     "options": null,
+     "answer": "RESPIRATION (ACCEPT: CELLULAR RESPIRATION)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 1,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-1",
+     "subject": "Life Science",
+     "question": "What type of biome is characterized by sparse vegetation and less than 25 centimeters of rainfall a year?",
+     "options": null,
+     "answer": "DESERT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 2,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-2",
+     "subject": "Earth & Space",
+     "question": "What planet in our solar system has the furthest average distance from the Sun?",
+     "options": null,
+     "answer": "NEPTUNE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 2,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-2",
+     "subject": "Earth & Space",
+     "question": "Identify all of the following three statements about Jupiter and Saturn that are TRUE: 1) Jupiter is more massive than Saturn; 2) Hydrogen is the most abundant gas in the atmospheres of both planets; 3) Both planets have planetary rings.",
+     "options": null,
+     "answer": "ALL",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 3,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-3",
+     "subject": "Math",
+     "question": "How much longer is the circumference of a circle with radius 12 than the circumference of a circle with radius 10?",
+     "options": null,
+     "answer": "4π",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 3,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-3",
+     "subject": "Math",
+     "question": "The price of a shirt is marked up by 20%, and then the shirt goes on sale for 20% off the marked price. What is the percent discount on the shirt relative to the original price?",
+     "options": null,
+     "answer": "4",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-4",
+     "subject": "Energy",
+     "question": "Researchers at the National Energy Technology Lab are developing membranes that absorb carbon dioxide. Which of the following terms most accurately describes dissimilar molecules sticking to one another?",
+     "options": {
+      "W": "Cohesion",
+      "X": "Fusion",
+      "Y": "Adhesion",
+      "Z": "Erosion"
+     },
+     "answer": "Y) ADHESION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 4,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-4",
+     "subject": "Energy",
+     "question": "Brookhaven National Lab researchers are developing catalysts to break down sarin [SAIR-in] gas. Sarin is a poison that inhibits what neurotransmitter-related enzyme?",
+     "options": {
+      "W": "Catalase [CAT-ah-lace]",
+      "X": "Acetyl-cholin-esterase [ah-see-til-koh-lin-ES-tur-ace]",
+      "Y": "ATP synthase [SIN-thase]",
+      "Z": "DNA polymerase [pah-LIM-er-ace]"
+     },
+     "answer": "X) ACETYL-CHOLIN-ESTERASE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-5",
+     "subject": "Earth & Space",
+     "question": "What volcanic rock is characterized by abundant vesicles, a low density, and a light color?",
+     "options": {
+      "W": "Pumice [PUH-miss]",
+      "X": "Granite",
+      "Y": "Scoria [SKOR-ee-ah]",
+      "Z": "Obsidian"
+     },
+     "answer": "W) PUMICE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 5,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-5",
+     "subject": "Earth & Space",
+     "question": "Identify all of the following three landforms that could be represented by closed contours on a topographic map: 1) Hill; 2) Basin; 3) Mountain range.",
+     "options": null,
+     "answer": "ALL",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-6",
+     "subject": "Physical Science",
+     "question": "What is the term for matter that is made of only one kind of atom?",
+     "options": null,
+     "answer": "ELEMENT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 6,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-6",
+     "subject": "Physical Science",
+     "question": "What is the SI derived unit, equal to one joule per coulomb, that is used to quantify electric potential?",
+     "options": null,
+     "answer": "VOLT",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-7",
+     "subject": "Life Science",
+     "question": "Which of the following structures is too small to be seen reliably with a basic light microscope with a 400-times objective?",
+     "options": {
+      "W": "Frog egg",
+      "X": "Viral capsid",
+      "Y": "Chloroplast",
+      "Z": "Bacterial cell"
+     },
+     "answer": "X) VIRAL CAPSID",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 7,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-7",
+     "subject": "Life Science",
+     "question": "Place the following three events in order from earliest to latest in the process of generating protein from a DNA sequence in eukaryotes: 1) Translocation of mRNA to the cytoplasm; 2) Transcription; 3) Translation.",
+     "options": null,
+     "answer": "2, 1, 3",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-8",
+     "subject": "Earth & Space",
+     "question": "What is the name for the regions of the Moon where most of the early Apollo missions landed, which are characterized by smooth, basaltic lowland plains?",
+     "options": null,
+     "answer": "MARIA (ACCEPT: MARE)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 8,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-8",
+     "subject": "Earth & Space",
+     "question": "Mars has solid ice at its polar regions. Because of its low surface pressure, when the ice caps warm up, what type of phase change does the ice undergo?",
+     "options": null,
+     "answer": "SUBLIMATION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-9",
+     "subject": "Physical Science",
+     "question": "Sarah launches a projectile over flat ground at 10 meters per second at an angle of 15 degrees. If Jake wants to launch a projectile the same horizontal distance, which of the following launch parameters would be appropriate?",
+     "options": {
+      "W": "5 meters per second at 45 degrees",
+      "X": "5 meters per second at 75 degrees",
+      "Y": "10 meters per second at 45 degrees",
+      "Z": "10 meters per second at 75 degrees"
+     },
+     "answer": "Z) 10 METERS PER SECOND AT 75 DEGREES",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 9,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-9",
+     "subject": "Physical Science",
+     "question": "A circuit consists of an 18-volt battery wired in series with a 4-ohm resistor. In watts, how much power is dissipated by the resistor?",
+     "options": null,
+     "answer": "81",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-10",
+     "subject": "Energy",
+     "question": "DOE-funded researchers are studying the crystalline properties of a potential solar cell material, boron arsenide. What is the chemical formula of boron arsenide?",
+     "options": null,
+     "answer": "BAs",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 10,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-10",
+     "omitted": "screening"
+    },
+    {
+     "number": 11,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-11",
+     "omitted": "screening"
+    },
+    {
+     "number": 11,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-11",
+     "subject": "Math",
+     "question": "A trapezoid has area 360. If its height is 12 and one base has length 12, what is the length of the second base?",
+     "options": null,
+     "answer": "48",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 12,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-12",
+     "subject": "Physical Science",
+     "question": "Which of the following has the lowest energy wavelength?",
+     "options": {
+      "W": "Radio waves",
+      "X": "Blue light",
+      "Y": "Infrared light",
+      "Z": "Gamma rays"
+     },
+     "answer": "W) RADIO WAVES",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 12,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-12",
+     "subject": "Physical Science",
+     "question": "When you hang a box from a spring with a spring constant of 30 newtons per meter, the spring is extended by 1.3 meters. To the nearest kilogram, what is the mass of the box?",
+     "options": null,
+     "answer": "4",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 13,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-13",
+     "subject": "Life Science",
+     "question": "What human organ system is responsible for transporting blood throughout the body?",
+     "options": null,
+     "answer": "CARDIOVASCULAR (ACCEPT: CIRCULATORY)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 13,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-13",
+     "subject": "Life Science",
+     "question": "What is the term for the genetic interaction in which two alleles are both equally expressed, resulting in a phenotype such as AB blood type that has properties of both traits?",
+     "options": null,
+     "answer": "CODOMINANCE (DO NOT ACCEPT: INCOMPLETE DOMINANCE)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-14",
+     "subject": "Math",
+     "question": "What is a slope of the line that contains the points (–1, 3) and (3, –5)?",
+     "options": null,
+     "answer": "–2",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 14,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-14",
+     "subject": "Math",
+     "question": "For the universal set consisting of the integers from 1 through 10, what is the sum of the elements in the union of the set of all prime numbers and the set of all odd numbers?",
+     "options": null,
+     "answer": "27",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-15",
+     "subject": "Earth & Space",
+     "question": "Which form of precipitation is typically produced in large cumulonimbus [KYOOM-yoo-loh-NIM-bus] clouds when small ice pellets collect supercooled water droplets as they fall through the cloud?",
+     "options": {
+      "W": "Glaze",
+      "X": "Sleet",
+      "Y": "Hail",
+      "Z": "Rime"
+     },
+     "answer": "Y) HAIL",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 15,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-15",
+     "subject": "Earth & Space",
+     "question": "Which of the following minerals commonly has either a metallic or dull luster and produces a red streak?",
+     "options": {
+      "W": "Plagioclase [PLAY-jee-oh-klaze]",
+      "X": "Pyroxene [pie-ROX-een]",
+      "Y": "Hematite",
+      "Z": "Gold"
+     },
+     "answer": "Y) HEMATITE",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 16,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-16",
+     "omitted": "screening"
+    },
+    {
+     "number": 16,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-16",
+     "subject": "Physical Science",
+     "question": "A 1200-kilogram car is parked on a 30-degree incline. If the car remains parked for eight hours, how much work, in joules, is done by the brakes to keep it from rolling down the incline?",
+     "options": null,
+     "answer": "ZERO",
+     "provenance": "official",
+     "check": "ai_text_reviewed",
+     "tossup_omitted": true
+    },
+    {
+     "number": 17,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-17",
+     "subject": "Math",
+     "question": "Rounded to the nearest whole number, what is 105 divided by 9?",
+     "options": null,
+     "answer": "12",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 17,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-17",
+     "subject": "Math",
+     "question": "A cylinder of radius 3 and height 5 is capped with a hemisphere on one end. What is the total volume of this solid?",
+     "options": null,
+     "answer": "63π",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-18",
+     "subject": "Life Science",
+     "question": "The information that encodes a protein sequence is located in what group of macromolecules, of which DNA and RNA are examples?",
+     "options": null,
+     "answer": "NUCLEIC ACIDS",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 18,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-18",
+     "subject": "Life Science",
+     "question": "What structure connects the middle ear to the throat?",
+     "options": null,
+     "answer": "EUSTACHIAN TUBE (ACCEPT: AUDITORY TUBE, PHARYNGOTYMPANIC TUBE)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-19",
+     "subject": "Earth & Space",
+     "question": "In planetary formation, what is the process in which a dispersed cloud of particles coalesces [koh-ah-LESS-ez] into a spherical mass?",
+     "options": null,
+     "answer": "ACCRETION",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 19,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-19",
+     "subject": "Earth & Space",
+     "question": "Nicolaus Copernicus [kah-PER-nah-kus] introduced what model of the solar system to explain the retrograde motion of the planets?",
+     "options": null,
+     "answer": "HELIOCENTRIC",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-20",
+     "subject": "Energy",
+     "question": "Researchers at Sandia National Laboratory are enhancing artificial neural networks by taking inspiration from biology. In their new system, artificial neurons transmit a yes or no status instead of a floating-point number. This corresponds to what biological function of real neurons?",
+     "options": null,
+     "answer": "SPIKING (ALSO ACCEPT: FIRING, ACTION POTENTIAL)",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 20,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-20",
+     "subject": "Energy",
+     "question": "Scientists at Jefferson Lab are studying plants with PET imaging. What does PET stand for?",
+     "options": null,
+     "answer": "POSITRON EMISSION TOMOGRAPHY",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-21",
+     "subject": "Math",
+     "question": "Convert 4 2/7 [4 and two-sevenths] to an improper fraction.",
+     "options": null,
+     "answer": "30/7",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 21,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-21",
+     "subject": "Math",
+     "question": "A team of three factory workers tighten 1285 bolts in 9 minutes. To the nearest whole number, what is the average number of bolts each worker tightened per minute?",
+     "options": null,
+     "answer": "48",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-22",
+     "subject": "Life Science",
+     "question": "Which of the following pairs is NOT a correct matching of an organism with its external symmetry classification?",
+     "options": {
+      "W": "Heliozoan [heel-ee-oh-ZOH-en] and spherical",
+      "X": "Crocodile and bilateral",
+      "Y": "Starfish and radial",
+      "Z": "Lobster and biradial"
+     },
+     "answer": "Z) LOBSTER AND BIRADIAL",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 22,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-22",
+     "subject": "Life Science",
+     "question": "Place the following three locations in chronological order that a breath of air will pass through during human inhalation: 1) Larynx [lair-inx]; 2) Pharynx [fair-inx]; 3) Bronchi [BRONK-eye].",
+     "options": null,
+     "answer": "2, 1, 3",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "TU",
+     "id": "2020-MS-Rd1-TU-23",
+     "subject": "Physical Science",
+     "question": "Which of the following is the shortest amount of time?",
+     "options": {
+      "W": "5 microseconds",
+      "X": "1 nanosecond",
+      "Y": "2000 picoseconds [PEE-coh-seconds]",
+      "Z": "15 milliseconds"
+     },
+     "answer": "X) 1 NANOSECOND",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    },
+    {
+     "number": 23,
+     "role": "BN",
+     "id": "2020-MS-Rd1-BN-23",
+     "subject": "Physical Science",
+     "question": "How much power, in watts, is used by a laptop computer with a 12-volt battery and a current draw of 5 amps?",
+     "options": null,
+     "answer": "60",
+     "provenance": "official",
+     "check": "ai_text_reviewed"
+    }
+   ]
+  }
+ ]
+}

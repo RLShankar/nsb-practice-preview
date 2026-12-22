@@ -109,3 +109,22 @@ textarea { width: 100%; font: 1rem/1.5 ui-monospace, Menlo, monospace; padding: 
 .issue summary { cursor: pointer; color: var(--text-2); text-decoration: underline; font-size: .9rem; min-height: 44px; display: flex; align-items: center; justify-content: center; }
 .issue .mark-grid { margin-top: .5rem; }
 .row + .row { margin-top: .75rem; }
+
+/* Home: the two modes, each a large button with a line of description */
+.topic.mode { flex-direction: column; align-items: flex-start; gap: .2rem; padding: .9rem 1rem; }
+.topic.mode .topic-name { font-size: 1.15rem; }
+.topic.mode .topic-left { white-space: normal; }
+#home-session .session { margin-top: 2rem; }
+
+/* Historical rounds */
+.round-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: .9rem 1rem; }
+.round-card .note { margin: .2rem 0 .6rem; }
+.round-card .status { font-weight: 600; color: var(--text); }
+.round-card .confirm { margin: .75rem 0 0; }
+.role { font-weight: 700; color: var(--primary-h); margin-bottom: .35rem; }
+.gap { font-size: .9rem; color: var(--text-2); background: var(--surface); border: 1.5px dashed var(--border); border-radius: 8px; padding: .5rem .75rem; margin-bottom: .75rem; }
+.review .mark-grid { margin-top: .75rem; }
+.review .issue { margin-top: .5rem; }
+.gapline { color: var(--text-2); border-style: dashed; font-size: .9rem; }
+#screen-hresults .row { margin-top: .75rem; }
+.review-options { list-style: none; margin: .4rem 0 0 .25rem; font-size: .95rem; color: var(--text-2); }

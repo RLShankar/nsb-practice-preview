@@ -1,6 +1,7 @@
 'use strict';
 
-// Screens for the drills. Everything lives in memory: nothing is saved.
+// Screens for topic drills and historical rounds. Drills live in memory only. A historical round in progress is
+// saved in this browser (localStorage, this device only) so it can be resumed; nothing is ever sent anywhere.
 
 const $ = id => document.getElementById(id);
 
@@ -17,16 +18,28 @@ let finished = [];       // every finished round, oldest first: { topicName, sub
 let played = [];         // the same rounds plus any left early, in order, for the coaching report
 let session = newSessionInfo();  // { id, startedAt, exportSeq }: labels exports; not linked to the player
 let copyTurn = 0;        // goes up on every copy and every new screen
+let mode = 'drill';      // 'drill' or 'historical': what the question screen is playing
+let manifests = [];      // historical rounds from rounds.json
+let roundsRelease = '';  // version label of rounds.json
+let roundsFailed = false;
+let manifest = null;     // the historical round being played or reviewed
+let hEntry = null;       // its entry in `played`
+let hFilter = 'all';     // review list: 'all' or 'misses'
+let storeOk = true;      // false if this browser refuses to save
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 // A random label for this session, so exports of the same session can be recognised. Not linked to the player.
+// Eight random hex digits. A function declaration, because the session below is created before this line runs.
+function randomHex() {
+  return [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 function newSessionInfo() {
   const now = new Date();
-  const bytes = crypto.getRandomValues(new Uint8Array(4));
-  return { id: sessionIdFor(now, [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')),
-           startedAt: now.toISOString(), exportSeq: 0 };
+  return { id: sessionIdFor(now, randomHex()), startedAt: now.toISOString(), exportSeq: 0 };
 }
+// A random label for one play of a historical round, e.g. "H20261221-4f9a0c1d". It stays the same across reloads.
+const newPlayId = () => sessionIdFor(new Date(), randomHex()).replace(/^S/, 'H');
 
 // Everything the coaching report needs to know about the round being played.
 const entryFor = (r, left) => ({
@@ -51,9 +64,16 @@ const settle = () => { settledAt = Date.now() + SETTLE_MS; };
 function onTap(id, action) {
   $(id).addEventListener('click', () => { if (Date.now() >= settledAt) action(); });
 }
+function tapButton(text, className, action) {
+  const button = el('button', className, text);
+  button.type = 'button';
+  button.addEventListener('click', () => { if (Date.now() >= settledAt) action(); });
+  return button;
+}
 
 function showScreen(name) {
-  ['subjects', 'topics', 'repeat', 'question', 'results'].forEach(s => { $(`screen-${s}`).hidden = s !== name; });
+  ['home', 'rounds', 'subjects', 'topics', 'repeat', 'question', 'results', 'hresults']
+    .forEach(s => { $(`screen-${s}`).hidden = s !== name; });
   copyTurn++;  // a copy still in progress must not write on the new screen
   settle();
   window.scrollTo(0, 0);
@@ -66,6 +86,7 @@ const freshIn = questions => questions.filter(q => !seen.has(q.id)).length;
 
 // How carefully a question was checked. The original Space questions have no label.
 const CHECK_LABEL = {
+  ai_text_reviewed: 'Official question · screened by computer and AI, not checked by a person',
   ai_pdf_checked: 'Official question · AI-checked against the original paper, not by a person',
   auto_screened:  'Official question · screened by computer, not checked by a person',
 };
@@ -82,10 +103,228 @@ const LEVEL_NAME = { HS: 'High school', MS: 'Middle school' };
 // Level and subject, as written in every export: "HS Space", "MS Physics".
 const subjectTag = s => `${s.level} ${s.name}`;
 
+// ── Home ────────────────────────────────────────────────────────────────────
+
+function showHome() {
+  round = null;
+  mode = 'drill';
+  $('home-session').append($('session'));
+  showSession();
+  showScreen('home');
+}
+
+// ── Saved historical rounds (this browser only) ─────────────────────────────
+
+const STORE_KEY = 'nsb-practice-rounds-v1';
+
+function loadStore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    return data && typeof data.plays === 'object' && data.plays ? data : { plays: {} };
+  } catch { return { plays: {} }; }
+}
+
+function writeStore(data) {
+  try {
+    if (Object.keys(data.plays).length) localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    else localStorage.removeItem(STORE_KEY);
+    storeOk = true;
+  } catch { storeOk = false; }
+}
+
+// Save the round being played or reviewed. Every save counts up, so the latest export of a play wins.
+function saveRound() {
+  round.saveSeq++;
+  const data = loadStore();
+  data.plays[round.roundId] = { ...roundState(round), status: hEntry.status === 'finished' ? 'finished' : 'in_progress' };
+  writeStore(data);
+}
+
+// { round, status } saved for this round, or null.
+function savedRound(m) {
+  const state = loadStore().plays[m.id];
+  const r = state && restoreRound(m, state);
+  return r ? { round: r, status: state.status === 'finished' && isFinished(r) ? 'finished' : 'in_progress' } : null;
+}
+
+// A play that is restarted or cleared stays in this session's exports as "left before the end".
+function abandon(playId) {
+  played.forEach(e => {
+    if (e.mode === 'historical_round' && e.round.playId === playId && e.status !== 'finished') {
+      e.status = 'left_early';
+      e.leftAt = new Date().toISOString();
+      e.leftOn = localDate(new Date());
+    }
+  });
+}
+
+function clearSaved(m) {
+  const data = loadStore();
+  const state = data.plays[m.id];
+  if (state) abandon(state.playId);
+  delete data.plays[m.id];
+  writeStore(data);
+}
+
+// ── Historical rounds: the list ─────────────────────────────────────────────
+
+function showRounds() {
+  round = null;
+  mode = 'drill';
+  $('rounds-error').hidden = !roundsFailed;
+  $('round-list').replaceChildren(...manifests.map(roundCard));
+  $('rounds-clear').hidden = !manifests.some(m => loadStore().plays[m.id]);
+  $('rounds-clear-confirm').hidden = true;
+  $('rounds-note').textContent = storeOk ? '' : 'This browser is not saving progress (private browsing?). Finish a round in one go.';
+  showScreen('rounds');
+}
+
+function roundCard(m) {
+  const { questions } = historicalQuestions(m);
+  const tossups = questions.filter(q => q.role === 'TU').length;
+  const leftOut = m.slots.filter(s => s.omitted).length;
+  const saved = savedRound(m);
+  const card = el('div', 'round-card');
+  card.append(el('p', 'topic-name', `${m.year} · Round ${m.round}`),
+    el('p', 'note', `${questions.length} questions: ${tossups} toss-ups, ${questions.length - tossups} bonuses · ` +
+      `${leftOut} left out`));
+  const confirm = el('div', 'confirm');
+  confirm.hidden = true;
+  const ask = (text, yes, action) => {
+    confirm.replaceChildren(el('span', '', text), (() => {
+      const row = el('div', 'row');
+      row.append(tapButton(yes, 'btn', action), tapButton('Keep', 'btn', () => { confirm.hidden = true; }));
+      return row;
+    })());
+    confirm.hidden = false;
+  };
+  const row = el('div', 'row');
+  const title = `${m.year} Round ${m.round}`;
+  if (!saved) {
+    card.append(el('p', 'note status', 'Not started'));
+    row.append(tapButton('Start', 'btn primary', () => startHistorical(m)));
+  } else {
+    const r = saved.round;
+    if (saved.status === 'finished') {
+      const split = splitScore(r);
+      card.append(el('p', 'note status', `Finished ${r.completedOn || ''} · score ${tally(split.overall)}`));
+      row.append(tapButton('Review', 'btn primary', () => openHistorical(m, r, 'finished')));
+    } else {
+      card.append(el('p', 'note status', `In progress: ${answeredCount(r)} of ${r.questions.length} answered`));
+      row.append(tapButton('Resume', 'btn primary', () => openHistorical(m, r, 'in_progress')));
+    }
+    row.append(
+      tapButton('Restart', 'btn', () => ask(`Start ${title} again from the beginning? Your saved answers for it ` +
+        'will be cleared from this device.', 'Restart', () => { clearSaved(m); startHistorical(m); })),
+      tapButton('Clear', 'btn', () => ask(`Clear ${title} from this device? Export it first if you want to keep it.`,
+        'Clear', () => { clearSaved(m); showRounds(); })));
+  }
+  card.append(row, confirm);
+  return card;
+}
+
+function startHistorical(m) {
+  openHistorical(m, newHistoricalRound(m, newPlayId()), 'in_progress');
+  saveRound();
+}
+
+// Play or review a round. The same play keeps one entry in this session's exports.
+function openHistorical(m, r, status) {
+  mode = 'historical';
+  manifest = m;
+  round = r;
+  hEntry = played.find(e => e.mode === 'historical_round' && e.round.playId === r.playId);
+  if (hEntry) Object.assign(hEntry, { round: r, status });
+  else {
+    hEntry = { mode: 'historical_round', manifest: m, release: roundsRelease, round: r, status, leftAt: null };
+    played.push(hEntry);
+  }
+  if (status === 'finished') { addFinished(); showHResults(); }
+  else showQuestion();
+}
+
+function addFinished() {
+  const known = finished.find(f => f.hist && f.round.playId === round.playId);
+  if (known) known.round = round;
+  else finished.push({ topicName: roundTitle(manifest), round, hist: { manifest, release: roundsRelease } });
+}
+
+function finishHistorical() {
+  hEntry.status = 'finished';
+  saveRound();
+  addFinished();
+  hFilter = 'all';
+  showHResults();
+}
+
+// ── Historical rounds: scores and review ────────────────────────────────────
+
+function showHResults() {
+  const split = splitScore(round);
+  const leftOut = manifest.slots.filter(s => s.omitted);
+  $('h-title').textContent = `Historical round · ${roundTitle(manifest)}`;
+  $('h-score').textContent = `Score ${tally(split.overall)}`;
+  $('h-split').textContent = `Toss-ups ${tally(split.tossup)} · Bonuses ${tally(split.bonus)}`;
+  $('h-status').textContent = `Finished ${round.completedOn || ''}`;
+  $('h-left-out').textContent = leftOut.length
+    ? `Left out in screening, not counted: ${leftOut.map(slotName).join(', ')}.` : '';
+  $('h-note').textContent = '';
+  $('h-text').hidden = true;
+  showReview();
+  showScreen('hresults');
+}
+
+function showReview() {
+  $('h-show-all').setAttribute('aria-pressed', String(hFilter === 'all'));
+  $('h-show-misses').setAttribute('aria-pressed', String(hFilter === 'misses'));
+  const at = new Map(round.questions.map((q, i) => [q.id, i]));
+  $('h-review').replaceChildren(...manifest.slots.map(slot => {
+    if (slot.omitted) return hFilter === 'all' ? el('p', 'review gapline', `${slotName(slot)} · left out (problem found in screening)`) : null;
+    const i = at.get(slot.id);
+    if (hFilter === 'misses' && round.results[i].outcome === 'correct') return null;
+    return reviewCard(i);
+  }).filter(Boolean));
+}
+
+// One question in the review, with its optional marks and "Report a problem". Both are saved at once.
+function reviewCard(i) {
+  const q = round.questions[i];
+  const result = round.results[i];
+  const card = el('div', 'review');
+  card.append(el('p', 'outcome', `${slotName(q)} · ${q.subject} · ${OUTCOME_LABEL[result.outcome]}`),
+    el('p', '', q.question));
+  if (q.options) {
+    const list = el('ul', 'review-options');
+    list.append(...Object.entries(q.options).map(([letter, text]) => el('li', '', `${letter}) ${text}`)));
+    card.append(list);
+  }
+  if (result.choice) card.append(el('p', 'note', `Your answer: ${result.choice}) ${q.options[result.choice]}`));
+  card.append(el('p', 'key', `Answer: ${q.answer}`));
+  const marks = el('div', 'mark-grid');
+  const issueBox = el('details', 'issue');
+  const summary = el('summary');
+  const issues = el('div', 'mark-grid');
+  const refresh = () => {
+    marks.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === result.mark)));
+    const chosen = issueAt(round, i);
+    issues.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === chosen)));
+    summary.textContent = chosen ? `Problem reported: ${chosen}` : 'Report a problem with this question';
+  };
+  marks.append(...MARKS[result.outcome].map(mark =>
+    tapButton(mark, 'mark-btn', () => { if (setMarkAt(round, i, mark)) { saveRound(); refresh(); } })));
+  issues.append(...ISSUES.map(reason =>
+    tapButton(reason, 'mark-btn', () => { if (setIssueAt(round, i, reason)) { saveRound(); refresh(); } })));
+  issueBox.append(summary, el('p', 'note', 'For a problem with the question itself. Your score stays the same.'), issues);
+  card.append(marks, issueBox, el('p', 'note', `ID ${q.id}`));
+  refresh();
+  return card;
+}
+
 // ── Subjects ────────────────────────────────────────────────────────────────
 
 function showSubjects() {
   round = null;
+  mode = 'drill';
   const groups = ['HS', 'MS'].map(level => {
     const list = subjects.filter(s => s.level === level);
     if (!list.length) return null;
@@ -119,6 +358,7 @@ function showSubjects() {
 
 function showTopics() {
   round = null;
+  mode = 'drill';
   $('topics-session').append($('session'));
   $('subject-label').textContent = `${LEVEL_NAME[subject.level]} · ${subject.name}`;
   $('topic-list').replaceChildren(...topics.map(t => {
@@ -140,12 +380,15 @@ function showTopics() {
 
 function showSession() {
   const count = finished.length;
-  const left = played.length - count;
-  $('session').hidden = played.length === 0;
+  const started = e => e.mode === 'historical_round' && answeredCount(e.round) > 0;
+  const left = played.filter(e => e.left || (started(e) && e.status === 'left_early')).length;
+  const going = played.filter(e => started(e) && e.status === 'in_progress').length;
+  $('session').hidden = count + left + going === 0;
   const points = finished.reduce((sum, f) => sum + score(f.round), 0);
   const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
   $('session-summary').textContent =
     `${count} finished round${count === 1 ? '' : 's'}, score ${points}/${total}.` +
+    (going ? ` ${going} historical round${going === 1 ? '' : 's'} in progress.` : '') +
     (left ? ` ${left} round${left === 1 ? '' : 's'} left early (not scored, but kept in the coaching report and download).` : '');
   $('session-confirm').hidden = true;
   $('session-note').textContent = '';
@@ -157,6 +400,8 @@ function newSession() {
   finished = [];
   played = [];
   session = newSessionInfo();
+  manifest = null;
+  hEntry = null;
   seen.clear();
   lastIds = [];
   target = 4;
@@ -169,15 +414,16 @@ function newSession() {
   $('topic-list').replaceChildren();
   showTarget();
   showSession();
-  showSubjects();
+  showHome();
 }
 
 // Remove the last learner's results from the page, not just hide them.
 function clearResults() {
-  ['r-review', 'r-ids', 'q-options', 'q-answer', 'mark-list'].forEach(id => $(id).replaceChildren());
-  ['r-score', 'r-target', 'copy-note', 'session-note', 'q-count', 'q-text', 'q-id', 'q-check', 'issue-summary', 'repeat-text']
+  ['r-review', 'r-ids', 'q-options', 'q-answer', 'mark-list', 'h-review'].forEach(id => $(id).replaceChildren());
+  ['r-score', 'r-target', 'copy-note', 'session-note', 'q-count', 'q-text', 'q-id', 'q-check', 'issue-summary', 'repeat-text',
+   'q-gap', 'q-role', 'h-title', 'h-score', 'h-split', 'h-status', 'h-left-out', 'h-note']
     .forEach(id => { $(id).textContent = ''; });
-  ['copy-text', 'session-text'].forEach(id => { $(id).value = ''; $(id).hidden = true; });
+  ['copy-text', 'session-text', 'h-text'].forEach(id => { $(id).value = ''; $(id).hidden = true; });
   $('q-answer').className = 'answer';
   delete $('marks').dataset.outcome;   // so the marks are rebuilt, unselected, next time
   $('copy-session').textContent = 'Copy session';
@@ -219,7 +465,21 @@ function showQuestion() {
   const q = currentQuestion(round);
   seen.add(q.id);
 
-  $('q-count').textContent = `${subjectTag(subject)}: ${topic.name} · ${round.index + 1} of ${round.questions.length}`;
+  const hist = mode === 'historical';
+  $('q-count').textContent = hist
+    ? `${manifest.year} Round ${manifest.round} · ${round.index + 1} of ${round.questions.length}`
+    : `${subjectTag(subject)}: ${topic.name} · ${round.index + 1} of ${round.questions.length}`;
+  const gaps = hist ? q.gapsBefore : [];
+  $('q-gap').hidden = !gaps.length;
+  $('q-gap').textContent = gaps.length
+    ? `Left out (problem found in screening, not counted): ${gaps.map(slotName).join(', ')}` : '';
+  $('q-role').hidden = !hist;
+  $('q-role').textContent = hist
+    ? `${slotName(q)} · ${q.subject}${q.tossupOmitted ? ' · its toss-up was left out' : ''}` : '';
+  $('leave-text').textContent = hist
+    ? 'Leave this round? Your progress is saved on this device. Resume it from the round list.'
+    : 'Leave this round? It will not count in the score, but the questions answered so far stay in this ' +
+      "session's coaching report and download until you tap New session.";
   $('q-text').textContent = q.question;
   $('q-id').textContent = q.id;
   $('q-check').textContent = CHECK_LABEL[q.check] || '';
@@ -233,7 +493,7 @@ function showQuestion() {
     button.dataset.letter = letter;
     button.append(el('span', 'letter', letter), el('span', '', text));
     button.addEventListener('click', () => {
-      if (Date.now() >= settledAt && choose(round, letter)) { settle(); updateQuestion(); }
+      if (Date.now() >= settledAt && choose(round, letter)) { settle(); changed(); updateQuestion(); }
     });
     return button;
   }));
@@ -256,7 +516,8 @@ function updateQuestion() {
   $('got-it').setAttribute('aria-pressed', String(result?.outcome === 'correct'));
   $('missed-it').setAttribute('aria-pressed', String(result?.outcome === 'missed'));
   $('next').hidden = !result;
-  $('next').textContent = round.index === round.questions.length - 1 ? 'See results' : 'Next';
+  const last = round.index === round.questions.length - 1;
+  $('next').textContent = !last ? 'Next' : mode === 'historical' ? 'Finish round' : 'See results';
 
   showOptions(q, result);
   showKey(q, result, isShort, passed);
@@ -275,7 +536,7 @@ function showIssues() {
       const button = el('button', 'mark-btn', reason);
       button.type = 'button';
       button.addEventListener('click', () => {
-        if (Date.now() >= settledAt && setIssue(round, reason)) showIssues();
+        if (Date.now() >= settledAt && setIssue(round, reason)) { changed(); showIssues(); }
       });
       return button;
     }));
@@ -302,10 +563,11 @@ function showOptions(q, result) {
 }
 
 // The optional marks for this outcome. Next works whether or not one is chosen.
+// Historical rounds have no marks during play: they are chosen in the review afterwards.
 function showMarks(result) {
   const box = $('marks');
-  box.hidden = !result;
-  if (!result) return;
+  box.hidden = !result || mode === 'historical';
+  if (box.hidden) return;
   if (box.dataset.outcome !== result.outcome) {   // rebuild only when the outcome changes
     box.dataset.outcome = result.outcome;
     $('mark-list').replaceChildren(...MARKS[result.outcome].map(mark => {
@@ -422,12 +684,20 @@ const sessionCount = () => `the session (${finished.length} round${finished.leng
 
 // ── Buttons ─────────────────────────────────────────────────────────────────
 
-onTap('show-answer', () => { if (showAnswer(round)) { settle(); updateQuestion(); } });
-onTap('pass',        () => { if (pass(round)) { settle(); updateQuestion(); } });
-onTap('got-it',      () => { if (judge(round, true)) updateQuestion(); });
-onTap('missed-it',   () => { if (judge(round, false)) updateQuestion(); });
+// In a historical round every change is saved at once, so a reload or a closed tab loses nothing.
+const changed = () => { if (mode === 'historical' && round) saveRound(); };
+
+onTap('show-answer', () => { if (showAnswer(round)) { settle(); changed(); updateQuestion(); } });
+onTap('pass',        () => { if (pass(round)) { settle(); changed(); updateQuestion(); } });
+onTap('got-it',      () => { if (judge(round, true)) { changed(); updateQuestion(); } });
+onTap('missed-it',   () => { if (judge(round, false)) { changed(); updateQuestion(); } });
 onTap('next', () => {
   if (!next(round)) return;
+  if (mode === 'historical') {
+    if (isFinished(round)) finishHistorical();
+    else { changed(); showQuestion(); }
+    return;
+  }
   if (isFinished(round)) {
     finished.push({ topicName: topic.name, subject: subjectTag(subject), round });
     played.push(entryFor(round, false));
@@ -438,7 +708,11 @@ onTap('next', () => {
 
 onTap('leave',     () => { $('leave-confirm').hidden = false; });
 onTap('leave-no',  () => { $('leave-confirm').hidden = true; });
-onTap('leave-yes', () => { played.push(entryFor(round, true)); showTopics(); });
+onTap('leave-yes', () => {
+  if (mode === 'historical') { changed(); showRounds(); return; }
+  played.push(entryFor(round, true));
+  showTopics();
+});
 
 onTap('another-round', startStandard);
 onTap('harder-round', () => {
@@ -463,20 +737,46 @@ onTap('session-new',     () => { $('session-confirm').hidden = false; });
 onTap('session-new-no',  () => { $('session-confirm').hidden = true; });
 onTap('session-new-yes', newSession);
 
+onTap('go-rounds', showRounds);
+onTap('go-drills', showSubjects);
+onTap('rounds-home', showHome);
+onTap('subjects-home', showHome);
+onTap('h-rounds', showRounds);
+onTap('h-home', showHome);
+onTap('h-show-all',    () => { hFilter = 'all'; showReview(); });
+onTap('h-show-misses', () => { hFilter = 'misses'; showReview(); });
+onTap('h-copy', () => copyText(historicalText(manifest, round, roundsRelease, hEntry.status), 'this round', 'h-note', 'h-text'));
+onTap('h-coach', () => copyText(coachingText(record()), 'the coaching report', 'h-note', 'h-text'));
+onTap('h-download', () => download('h-note'));
+onTap('rounds-clear',     () => { $('rounds-clear-confirm').hidden = false; });
+onTap('rounds-clear-no',  () => { $('rounds-clear-confirm').hidden = true; });
+onTap('rounds-clear-yes', () => {
+  Object.values(loadStore().plays).forEach(state => abandon(state.playId));
+  writeStore({ plays: {} });
+  showRounds();
+});
+
 $('target-down').addEventListener('click', () => { target = Math.max(1, target - 1); showTarget(); });
 $('target-up').addEventListener('click', () => { target = Math.min(ROUND_SIZE, target + 1); showTarget(); });
 
-fetch('questions.json')
-  .then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  })
-  .then(data => {
+const getJson = url => fetch(url).then(response => {
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+});
+
+// The rounds load alongside the drills. If only the rounds fail, the drills still work.
+const roundsLoaded = getJson('rounds.json')
+  .then(data => { manifests = data.rounds; roundsRelease = data.release; })
+  .catch(error => { console.error(error); roundsFailed = true; });
+
+getJson('questions.json')
+  .then(async data => {
     release = data.release;
     const space = data.topics.flatMap(t => t.questions);
     subjects = [{ id: 'hs-space', name: 'Space', level: 'HS', topics: data.topics, questions: space, topicCount: data.topics.length },
                 ...(data.subjects || []).map(drillSubject)];
+    await roundsLoaded;
     $('loading').hidden = true;
-    showSubjects();
+    showHome();
   })
   .catch(error => { console.error(error); $('loading').hidden = true; $('load-error').hidden = false; });

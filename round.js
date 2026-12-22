@@ -137,7 +137,12 @@ const MARKS = {
 // Tap a mark to choose it, tap another to switch, tap it again to clear.
 // Only for the current question, after it has a result.
 function setMark(round, mark) {
-  const result = isFinished(round) ? null : currentResult(round);
+  return !isFinished(round) && setMarkAt(round, round.index, mark);
+}
+
+// The same for any answered question: historical rounds are marked in the review after the round.
+function setMarkAt(round, i, mark) {
+  const result = round.results[i];
   if (!result || !MARKS[result.outcome].includes(mark)) return false;
   if (result.mark === mark) delete result.mark;
   else result.mark = mark;
@@ -151,10 +156,16 @@ const ISSUES = ['Answer key looks wrong', 'Question unclear', 'Typo or garbled t
 // Tap a reason to report it, tap another to switch, tap it again to withdraw.
 // Only for the current question, once its answer is showing.
 function setIssue(round, reason) {
-  if (isFinished(round) || !round.revealed || !ISSUES.includes(reason)) return false;
+  return !isFinished(round) && round.revealed && setIssueAt(round, round.index, reason);
+}
+
+// The same for any question whose answer has been shown (the review after a historical round).
+function setIssueAt(round, i, reason) {
+  const shown = round.results[i] || (i === round.index && round.revealed);
+  if (!shown || !ISSUES.includes(reason)) return false;
   if (!round.issues) round.issues = [];
-  if (round.issues[round.index] === reason) delete round.issues[round.index];
-  else round.issues[round.index] = reason;
+  if (round.issues[i] === reason) round.issues[i] = null;
+  else round.issues[i] = reason;
   return true;
 }
 
@@ -198,7 +209,7 @@ function resultsText(topicName, round, target, release, subject) {
 }
 
 // Every finished round since the page was loaded, oldest first.
-// Each entry: { topicName, round, subject? }. Each round keeps its own target.
+// Each entry: { topicName, round, subject? } or, for a historical round, { topicName, round, hist: { manifest, release } }.
 function sessionText(finished, release) {
   const points = finished.reduce((sum, f) => sum + score(f.round), 0);
   const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
@@ -208,13 +219,113 @@ function sessionText(finished, release) {
     .filter(x => x.issue)
     .map(x => `- ${x.q.id} (${f.subject ? `${f.subject}: ` : ''}${f.topicName}): ${x.issue}`));
   return [
-    finished.some(f => f.subject) ? 'NSB Drills session' : 'Space Drills session',
+    finished.some(f => f.subject || f.hist) ? 'NSB Drills session' : 'Space Drills session',
     `Rounds: ${count}, score ${points}/${total}`,
     `Bank: ${release || 'unlabeled'}`,
     'Marks in [ ] are optional. No mark means none was chosen.',
     ...finished.map((f, i) =>
-      `\n--- Round ${i + 1} of ${count} ---\n${resultsText(f.topicName, f.round, f.round.target, release, f.subject)}`),
+      `\n--- Round ${i + 1} of ${count} ---\n${f.hist ? historicalText(f.hist.manifest, f.round, f.hist.release, 'finished')
+        : resultsText(f.topicName, f.round, f.round.target, release, f.subject)}`),
     ...(issues.length ? [`\nQuestion issues (${issues.length}). Scores are unchanged; leave these out of knowledge gaps:`, ...issues] : []),
+  ].join('\n');
+}
+
+// ── Historical rounds ───────────────────────────────────────────────────────
+// A whole official round in its original order: toss-up 1, bonus 1, toss-up 2 and so on. Untimed.
+// Every bonus is played whatever happened on its toss-up. A slot left out in screening keeps its place,
+// is announced, and is never counted. Marks are chosen in the review after the round, not during play.
+
+const ROLE_NAME = { TU: 'Toss-up', BN: 'Bonus' };
+const LEVEL_NAME_OF = { HS: 'High School', MS: 'Middle School' };
+const roundTitle = m => `${m.year} ${LEVEL_NAME_OF[m.level] || m.level} Round ${m.round}`;
+const slotName = s => `${ROLE_NAME[s.role]} ${s.number}`;
+
+// The playable questions in order. Each carries the slots left out just before it, so play can announce them.
+function historicalQuestions(manifest) {
+  const questions = [];
+  let gaps = [];
+  manifest.slots.forEach(slot => {
+    if (slot.omitted) { gaps.push({ role: slot.role, number: slot.number, id: slot.id }); return; }
+    questions.push({ id: slot.id, question: slot.question, options: slot.options, answer: slot.answer,
+                     provenance: slot.provenance, check: slot.check, subject: slot.subject,
+                     role: slot.role, number: slot.number, tossupOmitted: !!slot.tossup_omitted, gapsBefore: gaps });
+    gaps = [];
+  });
+  return { questions, gapsAfter: gaps };
+}
+
+function newHistoricalRound(manifest, playId, now = new Date()) {
+  const round = newRound(historicalQuestions(manifest).questions, 'Historical', null);
+  return Object.assign(round, { roundId: manifest.id, playId, saveSeq: 0, startedAt: now.toISOString() });
+}
+
+// Toss-ups, bonuses and overall: correct out of answered. Left-out slots are in no denominator.
+function splitScore(round) {
+  const tally = role => {
+    const answered = round.questions.map((q, i) => ({ q, r: round.results[i] }))
+      .filter(x => x.r && (!role || x.q.role === role));
+    return { correct: answered.filter(x => x.r.outcome === 'correct').length, attempted: answered.length };
+  };
+  return { tossup: tally('TU'), bonus: tally('BN'), overall: tally(null) };
+}
+
+const answeredCount = round => round.results.filter(Boolean).length;
+
+// What is kept on this device between visits. No names or personal details.
+function roundState(round, now = new Date()) {
+  return { v: 1, roundId: round.roundId, playId: round.playId, saveSeq: round.saveSeq,
+           ids: round.questions.map(q => q.id), index: round.index, revealed: round.revealed,
+           results: round.results, issues: round.issues || [], startedAt: round.startedAt,
+           endedAt: round.endedAt, completedOn: round.completedOn, savedAt: now.toISOString() };
+}
+
+// A saved round, or null if it does not match this round's questions (for example after a content update).
+function restoreRound(manifest, state) {
+  const { questions } = historicalQuestions(manifest);
+  if (!state || state.v !== 1 || state.roundId !== manifest.id || typeof state.playId !== 'string') return null;
+  if (!Array.isArray(state.ids) || state.ids.join() !== questions.map(q => q.id).join()) return null;
+  const n = questions.length;
+  const results = Array.isArray(state.results) ? state.results : null;
+  if (!results || !Number.isInteger(state.index) || state.index < 0 || state.index > n || results.length > n) return null;
+  const valid = results.every((r, i) => r && MARKS[r.outcome] && (!r.mark || MARKS[r.outcome].includes(r.mark)) &&
+    (!r.choice || (questions[i].options && questions[i].options[r.choice])));
+  if (!valid || results.length < state.index) return null;
+  const issues = Array.isArray(state.issues) ? state.issues.map(x => (ISSUES.includes(x) ? x : null)) : [];
+  return Object.assign(newRound(questions, 'Historical', null), {
+    roundId: manifest.id, playId: state.playId, saveSeq: Number(state.saveSeq) || 0,
+    index: state.index, revealed: state.index < n && !!state.revealed, results, issues,
+    startedAt: state.startedAt || null, endedAt: state.endedAt || null, completedOn: state.completedOn || null });
+}
+
+const tally = t => `${t.correct}/${t.attempted}`;
+
+// Plain text for one historical round, like "Copy round" for drills.
+function historicalText(manifest, round, release, status) {
+  const split = splitScore(round);
+  const at = new Map(round.questions.map((q, i) => [q.id, i]));
+  const omitted = manifest.slots.filter(s => s.omitted);
+  const lines = manifest.slots.map(slot => {
+    const head = `${slot.number} ${slot.role} ${slot.id}`;
+    if (slot.omitted) return `${head}: left out`;
+    const i = at.get(slot.id);
+    const result = round.results[i];
+    if (!result) return `${head}: not reached`;
+    const chose = result.outcome === 'missed' && result.choice ? ` (chose ${result.choice})` : '';
+    const issue = issueAt(round, i);
+    return `${head}: ${OUTCOME_LABEL[result.outcome]}${chose}${result.mark ? ` [${result.mark}]` : ''}${issue ? ` {Issue: ${issue}}` : ''}`;
+  });
+  const issues = issueCount(round);
+  return [
+    `NSB Historical Round: ${roundTitle(manifest)}`,
+    `Status: ${status === 'finished' ? 'finished' : status === 'in_progress'
+      ? `in progress (${answeredCount(round)} of ${round.questions.length} answered)` : 'left before the end'}`,
+    `Toss-ups ${tally(split.tossup)} · Bonuses ${tally(split.bonus)} · Overall ${tally(split.overall)}`,
+    ...lines,
+    ...(omitted.length ? [`Left out in screening, not counted: ${omitted.map(slotName).join(', ')}`] : []),
+    ...(issues ? [`Question issues: ${issues} (in { }: a problem with the question, not a knowledge gap)`] : []),
+    'Marks in [ ] were chosen after the round. No mark means none was chosen.',
+    `Date: ${round.completedOn || localDate(new Date())}`,
+    `Bank: ${release || 'unlabeled'}`,
   ].join('\n');
 }
 
@@ -230,6 +341,7 @@ const LEVEL_LABEL = { HS: 'High school', MS: 'Middle school' };
 const OUTCOME_CODE = { correct: 'correct', missed: 'incorrect', passed: 'passed' };
 const OUTCOME_TEXT = { correct: 'Got it', incorrect: 'Missed', passed: 'Passed', skipped: 'Skipped' };
 const CHECK_TEXT = {
+  ai_text_reviewed: 'official question, screened by computer and AI text review, not checked by a person',
   ai_pdf_checked: 'official question, AI-checked against the original paper, not checked by a person',
   auto_screened:  'official question, screened by computer, not checked by a person',
   space_original: 'official question from the original Space drill set',
@@ -269,10 +381,15 @@ const sessionIdFor = (now, randomHex) => `S${localDate(now).replace(/-/g, '')}-$
 
 // session: { id, startedAt, exportSeq }
 // entries: every round in the order played, finished or left early:
-//   { topicName, topicId, subject, level, subjectName, mode, topicNames, round, left, leftAt }
+//   topic drill:      { topicName, topicId, subject, level, mode, topicNames, round, left, leftAt }
+//   historical round: { mode: 'historical_round', manifest, release, round, status, leftAt }
+//     status: 'in_progress' (saved, can be resumed), 'finished' or 'left_early' (restarted or cleared)
+// A historical round with nothing answered yet is left out.
 function sessionRecord(entries, release, session, now = new Date()) {
   const earlier = new Map();   // question ID -> attempt IDs so far in this session
-  const rounds = entries.map((e, r) => {
+  const kept = entries.filter(e => e.mode !== 'historical_round' || e.status === 'finished' || answeredCount(e.round) > 0);
+  const rounds = kept.map((e, r) => {
+    if (e.mode === 'historical_round') return historicalRecord(e, r + 1, earlier, now);
     const roundId = `${session.id}-R${r + 1}`;
     const reached = e.left ? Math.min(e.round.index + 1, e.round.questions.length) : e.round.questions.length;
     const attempts = e.round.questions.slice(0, reached).map((q, i) => {
@@ -306,6 +423,7 @@ function sessionRecord(entries, release, session, now = new Date()) {
           : result && result.outcome !== 'passed' ? { kind: 'self_assessed' }
           : { kind: 'none' },
         classification: (result && result.mark) || null,
+        classified_during: result && result.mark ? 'play' : null,
         issue: issueAt(e.round, i) || null,
         answered_at: (result && result.at) || null,
         earlier_attempts_this_session: before,
@@ -344,12 +462,93 @@ function sessionRecord(entries, release, session, now = new Date()) {
     export_seq: session.exportSeq || 1,
     summary: {
       rounds_finished: done.length,
-      rounds_left_early: rounds.length - done.length,
+      rounds_left_early: rounds.filter(r => r.status === 'left_early').length,
+      rounds_in_progress: rounds.filter(r => r.status === 'in_progress').length,
       correct_in_finished_rounds: done.reduce((n, r) => n + r.score.correct, 0),
       questions_in_finished_rounds: done.reduce((n, r) => n + r.score.attempted, 0),
       question_issues: rounds.reduce((n, r) => n + r.attempts.filter(a => a.issue).length, 0),
     },
     rounds,
+  };
+}
+
+// One historical round. Its IDs come from the play, not the page session: the round is saved on the device and can
+// be resumed after a reload, so the same play may appear in exports of several sessions. save_seq orders them.
+function historicalRecord(e, sequence, earlier, now) {
+  const { manifest, round } = e;
+  const at = new Map(round.questions.map((q, i) => [q.id, i]));
+  const skippedAt = e.status === 'left_early' && !round.results[round.index] ? round.index : -1;
+  const attempts = [];
+  const slots = manifest.slots.map(slot => {
+    const base = { number: slot.number, role: slot.role === 'TU' ? 'tossup' : 'bonus', id: slot.id };
+    if (slot.omitted) return { ...base, status: 'left_out', reason: 'problem found in screening' };
+    const i = at.get(slot.id);
+    const q = round.questions[i];
+    const result = round.results[i];
+    if (!result && i !== skippedAt) return { ...base, status: 'not_reached' };
+    const attemptId = `${round.playId}-${slot.role}${slot.number}`;
+    const before = earlier.get(q.id) || [];
+    earlier.set(q.id, [...before, attemptId]);
+    attempts.push({
+      attempt_id: attemptId,
+      position: i + 1,
+      role: base.role,
+      number: slot.number,
+      tossup_left_out: q.role === 'BN' ? q.tossupOmitted : null,
+      question: {
+        id: q.id,
+        content_hash: contentHash(q),
+        provenance: q.provenance || 'official',
+        check: q.check,
+        level: manifest.level,
+        subject: `${manifest.level} ${q.subject}`,
+        topics: [],
+        difficulty: null,
+        difficulty_basis: null,
+        source: sourceFromId(q.id),
+        text: q.question,
+        options: q.options || null,
+        answer: q.answer,
+      },
+      outcome: result ? OUTCOME_CODE[result.outcome] : 'skipped',
+      response: result && result.choice ? { kind: 'choice', choice: result.choice, text: q.options[result.choice] }
+        : result && result.outcome !== 'passed' ? { kind: 'self_assessed' }
+        : { kind: 'none' },
+      classification: (result && result.mark) || null,
+      classified_during: result && result.mark ? 'review' : null,
+      issue: issueAt(round, i) || null,
+      answered_at: (result && result.at) || null,
+      earlier_attempts_this_session: before,
+    });
+    return { ...base, status: result ? 'answered' : 'skipped', attempt_id: attemptId };
+  });
+  const split = splitScore(round);
+  return {
+    round_id: round.playId,
+    sequence,
+    mode: 'historical_round',
+    status: e.status,
+    subject: null,
+    topic: null,
+    round_type: 'Historical',
+    target: null,
+    size: round.questions.length,
+    started_at: round.startedAt || null,
+    ended_at: e.status === 'finished' ? (round.endedAt || null) : e.status === 'left_early' ? (e.leftAt || null) : null,
+    // As for drills: the day it finished or was left, else the day it started. Never the export day.
+    local_date: round.completedOn || e.leftOn || (round.startedAt ? localDate(new Date(round.startedAt)) : localDate(now)),
+    score: { correct: split.overall.correct, attempted: attempts.length },
+    play_id: round.playId,
+    save_seq: round.saveSeq || 0,
+    content_release: e.release || 'unlabeled',
+    source: { round: manifest.id, title: roundTitle(manifest), year: manifest.year, level: manifest.level,
+              round_label: manifest.round },
+    printed: { tossups: manifest.printed.TU, bonuses: manifest.printed.BN },
+    scores: split,
+    left_out: slots.filter(x => x.status === 'left_out').length,
+    not_reached: slots.filter(x => x.status === 'not_reached').length,
+    slots,
+    attempts,
   };
 }
 
@@ -360,6 +559,7 @@ function coachingText(record) {
     `Session ${record.session_id} · exported ${record.exported_at.slice(0, 10)} · question catalog ${record.catalog_release}`,
     `Rounds finished: ${s.rounds_finished}, score ${s.correct_in_finished_rounds}/${s.questions_in_finished_rounds}` +
       (s.rounds_left_early ? ` · rounds left early: ${s.rounds_left_early}` : '') +
+      (s.rounds_in_progress ? ` · historical rounds in progress: ${s.rounds_in_progress}` : '') +
       ` · question issues reported: ${s.question_issues}`,
     'No names or personal details are included.',
     '',
@@ -372,7 +572,12 @@ function coachingText(record) {
     '- Questions screened by computer were not checked by a person and may occasionally contain errors. Difficulty marked "estimated" is approximate.',
     '- "Seen earlier" marks a question that came up again in this session.',
   ];
+  if (record.rounds.some(r => r.mode === 'historical_round')) out.push(
+    '- Historical round: a whole official round in its original order. Every bonus is played whatever happened on its toss-up',
+    '  (in a match only the team that won the toss-up hears it). Left-out questions had a problem found in screening and are',
+    '  not counted. Confidence in a historical round was chosen in the review after the round.');
   record.rounds.forEach(r => {
+    if (r.mode === 'historical_round') { historicalCoaching(out, r, record.rounds.length); return; }
     out.push('', '='.repeat(60),
       `Round ${r.sequence} of ${record.rounds.length} · ${r.mode === 'topic_drill' ? 'Topic drill' : r.mode} · ${r.status === 'finished' ? 'finished' : 'left early'}`,
       `Round ID ${r.round_id} · ${r.subject} · Topic: ${r.topic.name}${r.round_type ? ` · ${r.round_type} round` : ''}`,
@@ -398,4 +603,40 @@ function coachingText(record) {
     });
   });
   return out.join('\n');
+}
+
+const playerAnswer = a => a.response.kind === 'choice' ? `${a.response.choice}) ${a.response.text}`
+  : a.response.kind === 'self_assessed' ? 'not recorded (short answer, self-assessed)'
+  : a.outcome === 'passed' ? 'none (passed)' : 'none (skipped)';
+
+function historicalCoaching(out, r, count) {
+  const status = { finished: 'finished', in_progress: 'in progress (saved, not finished)', left_early: 'left before the end' };
+  const named = list => list.map(x => `${x.role === 'tossup' ? 'Toss-up' : 'Bonus'} ${x.number}`).join(', ');
+  const leftOut = r.slots.filter(x => x.status === 'left_out');
+  const notReached = r.slots.filter(x => x.status === 'not_reached');
+  out.push('', '='.repeat(60),
+    `Round ${r.sequence} of ${count} · Historical round · ${status[r.status] || r.status}`,
+    `${r.source.title} (official round, original order) · Round ID ${r.round_id} · questions ${r.content_release}`,
+    `Date ${r.local_date} · Toss-ups ${tally(r.scores.tossup)} · Bonuses ${tally(r.scores.bonus)} · Overall ${tally(r.scores.overall)}`,
+    `Printed: ${r.printed.tossups} toss-ups and ${r.printed.bonuses} bonuses · playable ${r.size} · left out ${r.left_out}` +
+      (r.not_reached ? ` · not reached ${r.not_reached}` : ''),
+    ...(leftOut.length ? [`Left out in screening (not counted): ${named(leftOut)}`] : []),
+    ...(notReached.length ? [`Not reached: ${notReached.length} question${notReached.length === 1 ? '' : 's'}, ` +
+      `from ${named(notReached.slice(0, 1))} to the end of the round`] : []),
+    '='.repeat(60));
+  r.attempts.forEach(a => {
+    const q = a.question;
+    out.push('',
+      `${a.role === 'tossup' ? 'Toss-up' : 'Bonus'} ${a.number} (question ${a.position} of ${r.size}) · Attempt ${a.attempt_id} · ID ${q.id}` +
+        (a.earlier_attempts_this_session.length ? ` · Seen earlier: ${a.earlier_attempts_this_session.join(', ')}` : ''),
+      ...(a.tossup_left_out ? ['(Its toss-up was left out in screening; this bonus stands on its own.)'] : []),
+      `Subject: ${q.subject} (${LEVEL_LABEL[q.level] || q.level})`,
+      `Source: ${sourceText(q.source)} · ${CHECK_TEXT[q.check] || q.check}`,
+      `Question: ${q.text}`,
+      ...(q.options ? Object.entries(q.options).map(([l, t]) => `  ${l}) ${t}`) : []),
+      `Official answer: ${q.answer}`,
+      `Player's answer: ${playerAnswer(a)}`,
+      `Result: ${OUTCOME_TEXT[a.outcome]} · Confidence: ${a.classification || 'none'}`,
+      ...(a.issue ? [`Question issue: ${a.issue}`] : []));
+  });
 }
