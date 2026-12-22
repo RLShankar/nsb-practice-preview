@@ -16,17 +16,25 @@ chooses to save or copy it.
   is `<session>-R<n>-Q<position>`, where `R<n>` is given when the round starts (the n-th topic drill started in the
   session) and never changes. In a historical round it is `<play>-TU<n>` or `<play>-BN<n>` (see below).
   Fields of an attempt may be filled in later, such as a confidence mark chosen in the review after a historical round.
-  The later export replaces the earlier one.
+  **Count each `attempt_id` once.** If it appears more than once (in re-exports, or in a split-off copy and its
+  original), keep the version with the latest `updated_at`.
 - **Historical rounds**: a historical round is saved in the browser and can be resumed after a reload, so the same
   play can appear in exports of more than one session. Its `round_id` is the play ID (`H<YYYYMMDD>-<8 hex>`), which
   stays the same for that play. `save_seq` counts up with every change to the play. Across all imported files, keep
-  only the copy of each historical `round_id` with the highest `save_seq`, and replace earlier copies. Topic-drill
-  rounds are never resumed, so the session rule above covers them.
+  only the copy of each historical `round_id` with the highest `save_seq` for round-level fields (status, scores), and
+  replace earlier copies. Attempts follow the attempt rule above. Topic-drill rounds are never resumed, so the session
+  rule above covers them.
 - **Split-off copies**: a play is only ever saved over the exact revision it last stored. If a save fails, or another
   tab or window changed the saved play, a copy that had been stored before stops saving and becomes its own play: a
-  new `round_id`, with `forked_from: { play_id, save_seq }` naming the play and revision it split from. Its attempts
-  that the original already had at that revision have `inherited: true`. Count a split-off copy as a separate play,
-  but skip its inherited attempts so they are not counted twice. Its `save_seq` never competes with the original's.
+  new `round_id`, with `forked_from: { play_id, save_seq }` naming the play and revision it split from. Its `save_seq`
+  never competes with the original's.
+  - Answers it shares with the original (`inherited: true`) keep the original's `attempt_id`, so the attempt rule
+    counts each of them once, whether or not the original is in the same import. A mark or issue changed in either
+    copy wins if it is newer (`updated_at`).
+  - For counting rounds, a split-off copy and its original are one play: group by `forked_from.play_id`, or by
+    `round_id` when `forked_from` is `null`. The play is finished if any copy is, else in progress if any is, else left
+    early.
+  - The app's own totals (`summary`, the on-screen session line and the coaching report) follow exactly these rules.
 - **Repeats**: if a question comes up again within a session, it is a new attempt with a new `attempt_id` and the
   same `question.id`. `earlier_attempts_this_session` lists the earlier ones. Across sessions, match on `question.id`.
 - **Question identity**: `question.id` identifies the official question (year, set, level, round, toss-up or bonus,
@@ -46,7 +54,7 @@ chooses to save or copy it.
 | `session_id` | e.g. `S20261221-4f9a0c1d` (date the session started, then random hex) |
 | `session_started_at`, `exported_at` | ISO 8601 timestamps (UTC) |
 | `export_seq` | 1, 2, 3, … for successive exports of this session |
-| `summary` | Totals: `rounds_finished`, `rounds_left_early`, `rounds_in_progress` (historical rounds saved but not finished), `correct_in_finished_rounds`, `questions_in_finished_rounds`, `question_issues` |
+| `summary` | Totals: `rounds_finished`, `rounds_left_early`, `rounds_in_progress` (historical rounds saved but not finished), `correct_in_finished_rounds`, `questions_in_finished_rounds`, `question_issues`. Each play and each attempt is counted once, by the import rules above |
 | `rounds` | Every round in the order played: finished, left early, or (historical rounds only) in progress. A historical round with nothing answered is not listed while it can still be resumed; once restarted or cleared it is listed, with the question that was on screen as `skipped` |
 
 ## Round
@@ -96,9 +104,10 @@ place, are announced during play and are never counted. Confidence marks are cho
 | `classification` | The player's optional confidence mark, or `null` if none was chosen. Correct: `Solid`, `Mostly sure`, `50/50`, `Lucky guess`. Incorrect: `Slip`, `Almost`, `Knew some`, `Greek to me`. Passed: `Almost`, `Knew some`, `Greek to me` |
 | `issue` | `null`, or a problem the player reported with the question itself: `Answer key looks wrong`, `Question unclear`, `Typo or garbled text`, `Wrong topic or level`, `Other problem`. It does not change the outcome or score. Analysis should treat it as a possible question error, not a knowledge gap, until resolved |
 | `answered_at` | ISO 8601 (UTC) of the latest verdict, or `null` if skipped |
+| `updated_at` | ISO 8601 (UTC) of the latest change to the attempt (verdict, confidence mark or issue), or `null` if skipped. When an `attempt_id` appears more than once, the latest `updated_at` wins |
 | `classified_during` | `play` (topic drill), `review` (historical round, chosen after the round), or `null` when there is no mark |
 | `earlier_attempts_this_session` | `attempt_id`s of earlier attempts at the same question in this session |
-| `inherited` | Historical round only: `true` for an attempt a split-off copy shares with the play it split from (skip it when counting); otherwise `false` |
+| `inherited` | Historical round only: `true` for an answer a split-off copy shares with the play it split from. It carries the original's `attempt_id`, so it is counted once; otherwise `false` |
 | `role`, `number` | Historical round only: `tossup` or `bonus`, and the original question number |
 | `tossup_left_out` | Historical round only: for a bonus, `true` if its toss-up was left out (the bonus stands on its own); `null` for a toss-up |
 

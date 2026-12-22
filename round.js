@@ -146,6 +146,7 @@ function setMarkAt(round, i, mark) {
   if (!result || !MARKS[result.outcome].includes(mark)) return false;
   if (result.mark === mark) delete result.mark;
   else result.mark = mark;
+  result.markedAt = new Date().toISOString();   // when the mark last changed: the latest edit of an attempt wins
   return true;
 }
 
@@ -166,7 +167,16 @@ function setIssueAt(round, i, reason) {
   if (!round.issues) round.issues = [];
   if (round.issues[i] === reason) round.issues[i] = null;
   else round.issues[i] = reason;
+  if (!round.issueTimes) round.issueTimes = [];
+  round.issueTimes[i] = new Date().toISOString();
   return true;
+}
+
+// When an attempt last changed (verdict, mark or issue), or null if it was never answered.
+function updatedAt(round, i) {
+  const result = round.results[i];
+  const times = [result && result.at, result && result.markedAt, (round.issueTimes || [])[i]].filter(Boolean);
+  return times.length ? times.sort().pop() : null;
 }
 
 const issueAt     = (round, i) => (round.issues || [])[i];
@@ -288,7 +298,7 @@ const answeredCount = round => round.results.filter(Boolean).length;
 function roundState(round, now = new Date()) {
   return { v: 2, roundId: round.roundId, playId: round.playId, saveSeq: round.saveSeq,
            ids: round.questions.map(q => q.id), content: roundFingerprint(round.questions), index: round.index, revealed: round.revealed,
-           results: round.results, issues: round.issues || [], startedAt: round.startedAt,
+           results: round.results, issues: round.issues || [], issueTimes: round.issueTimes || [], startedAt: round.startedAt,
            endedAt: round.endedAt, completedOn: round.completedOn, savedAt: now.toISOString() };
 }
 
@@ -305,10 +315,11 @@ function restoreRound(manifest, state) {
     (!r.choice || (questions[i].options && questions[i].options[r.choice])));
   if (!valid || results.length < state.index) return null;
   const issues = Array.isArray(state.issues) ? state.issues.map(x => (ISSUES.includes(x) ? x : null)) : [];
+  const issueTimes = Array.isArray(state.issueTimes) ? state.issueTimes.map(x => (typeof x === 'string' ? x : null)) : [];
   return Object.assign(newRound(questions, 'Historical', null), {
     roundId: manifest.id, playId: state.playId, saveSeq: Number(state.saveSeq) || 0,
     persistedSeq: Number(state.saveSeq) || 0, persistedAnswered: results.filter(Boolean).length, forkedFrom: null, inherited: 0,
-    index: state.index, revealed: state.index < n && !!state.revealed, results, issues,
+    index: state.index, revealed: state.index < n && !!state.revealed, results, issues, issueTimes,
     startedAt: state.startedAt || null, endedAt: state.endedAt || null, completedOn: state.completedOn || null });
 }
 
@@ -447,6 +458,7 @@ function sessionRecord(entries, release, session, now = new Date()) {
         classified_during: result && result.mark ? 'play' : null,
         issue: issueAt(e.round, i) || null,
         answered_at: (result && result.at) || null,
+        updated_at: updatedAt(e.round, i),
         earlier_attempts_this_session: before,
       };
     });
@@ -470,7 +482,6 @@ function sessionRecord(entries, release, session, now = new Date()) {
       attempts,
     };
   });
-  const done = rounds.filter(r => r.status === 'finished');
   return {
     schema: SCHEMA,
     schema_version: SCHEMA_VERSION,
@@ -481,15 +492,42 @@ function sessionRecord(entries, release, session, now = new Date()) {
     session_started_at: session.startedAt || null,
     exported_at: now.toISOString(),
     export_seq: session.exportSeq || 1,
-    summary: {
-      rounds_finished: done.length,
-      rounds_left_early: rounds.filter(r => r.status === 'left_early').length,
-      rounds_in_progress: rounds.filter(r => r.status === 'in_progress').length,
-      correct_in_finished_rounds: done.reduce((n, r) => n + r.score.correct, 0),
-      questions_in_finished_rounds: done.reduce((n, r) => n + r.score.attempted, 0),
-      question_issues: rounds.reduce((n, r) => n + r.attempts.filter(a => a.issue).length, 0),
-    },
+    summary: sessionSummary(rounds),
     rounds,
+  };
+}
+
+// Totals that count each play once and each attempt once, by the documented import rules:
+// - a split-off copy and the play it split from are one play (grouped by forked_from.play_id, else round_id); the play
+//   is finished if any copy is, else in progress if any copy is, else left early;
+// - an attempt_id that appears more than once counts once, in its latest version (latest updated_at).
+// The app shows these same totals on screen, in the coaching report and in the JSON.
+function sessionSummary(rounds) {
+  const groups = new Map();
+  rounds.forEach(r => {
+    const key = r.forked_from ? r.forked_from.play_id : r.round_id;
+    groups.set(key, [...(groups.get(key) || []), r]);
+  });
+  const statusOf = copies => ['finished', 'in_progress', 'left_early'].find(s => copies.some(r => r.status === s));
+  const latest = new Map();   // attempt_id -> latest version of the attempt
+  const finishedIds = new Set();
+  groups.forEach(copies => {
+    const status = statusOf(copies);
+    copies.forEach(r => r.attempts.forEach(a => {
+      const known = latest.get(a.attempt_id);
+      if (!known || (a.updated_at || '') > (known.updated_at || '')) latest.set(a.attempt_id, a);
+      if (status === 'finished' && r.status === 'finished') finishedIds.add(a.attempt_id);
+    }));
+  });
+  const counted = [...finishedIds].map(id => latest.get(id));
+  const statuses = [...groups.values()].map(statusOf);
+  return {
+    rounds_finished: statuses.filter(s => s === 'finished').length,
+    rounds_left_early: statuses.filter(s => s === 'left_early').length,
+    rounds_in_progress: statuses.filter(s => s === 'in_progress').length,
+    correct_in_finished_rounds: counted.filter(a => a.outcome === 'correct').length,
+    questions_in_finished_rounds: counted.length,
+    question_issues: [...latest.values()].filter(a => a.issue).length,
   };
 }
 
@@ -507,13 +545,15 @@ function historicalRecord(e, sequence, earlier, now) {
     const q = round.questions[i];
     const result = round.results[i];
     if (!result && i !== skippedAt) return { ...base, status: 'not_reached' };
-    const attemptId = `${round.playId}-${slot.role}${slot.number}`;
-    const before = earlier.get(q.id) || [];
+    // A split-off copy's shared answers keep the original play's attempt IDs: one answer, one identity, in every copy.
+    const shared = i < (round.inherited || 0);
+    const attemptId = `${shared ? round.forkedFrom.play_id : round.playId}-${slot.role}${slot.number}`;
+    const before = (earlier.get(q.id) || []).filter(x => x !== attemptId);
     earlier.set(q.id, [...before, attemptId]);
     attempts.push({
       attempt_id: attemptId,
       position: i + 1,
-      inherited: i < (round.inherited || 0),
+      inherited: shared,
       role: base.role,
       number: slot.number,
       tossup_left_out: q.role === 'BN' ? q.tossupOmitted : null,
@@ -540,6 +580,7 @@ function historicalRecord(e, sequence, earlier, now) {
       classified_during: result && result.mark ? 'review' : null,
       issue: issueAt(round, i) || null,
       answered_at: (result && result.at) || null,
+      updated_at: updatedAt(round, i),
       earlier_attempts_this_session: before,
     });
     return { ...base, status: result ? 'answered' : 'skipped', attempt_id: attemptId };
@@ -644,7 +685,8 @@ function historicalCoaching(out, r, count) {
     `Printed: ${r.printed.tossups} toss-ups and ${r.printed.bonuses} bonuses · playable ${r.size} · left out ${r.left_out}` +
       (r.not_reached ? ` · not reached ${r.not_reached}` : ''),
     ...(r.forked_from ? [`Split-off copy of ${r.forked_from.play_id} (from its save ${r.forked_from.save_seq}): a save failed or ` +
-      'another tab changed the saved round. Answers marked "shared" are also in that copy; count them once.'] : []),
+      'another tab changed the saved round. Answers marked "shared" are the same attempts as in that copy (same attempt ID) ' +
+      'and are counted once in the totals; the latest change to each wins.'] : []),
     ...(leftOut.length ? [`Left out in screening (not counted): ${named(leftOut)}`] : []),
     ...(notReached.length ? [`Not reached: ${notReached.length} question${notReached.length === 1 ? '' : 's'}, ` +
       `from ${named(notReached.slice(0, 1))} to the end of the round`] : []),

@@ -293,8 +293,10 @@ function openHistorical(m, r, status) {
   else showQuestion();
 }
 
+// One entry per play: a split-off copy and the play it split from share one (the copy opened last is shown).
+const lineage = r => (r.forkedFrom ? r.forkedFrom.play_id : r.playId);
 function addFinished() {
-  const known = finished.find(f => f.hist && f.round.playId === round.playId);
+  const known = finished.find(f => f.hist && lineage(f.round) === lineage(round));
   if (known) known.round = round;
   else finished.push({ topicName: roundTitle(manifest), round, hist: { manifest, release: roundsRelease } });
 }
@@ -429,18 +431,14 @@ function showTopics() {
   showScreen('topics');
 }
 
+// The panel shows exactly what an export would hold, with the same totals as the coaching report and the JSON.
 function showSession() {
-  const count = finished.length;
-  const started = e => e.mode === 'historical_round' && answeredCount(e.round) > 0;
-  // Exactly the rounds an export lists: every drill round, a historical round once ended (restart or clear), and one in
-  // progress once something is answered. The panel must show whenever an export would hold anything.
-  const left = played.filter(e => e.left || (e.mode === 'historical_round' && e.status === 'left_early')).length;
-  const going = played.filter(e => started(e) && e.status === 'in_progress').length;
-  $('session').hidden = count + left + going === 0;
-  const points = finished.reduce((sum, f) => sum + score(f.round), 0);
-  const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
+  const record = sessionRecord(played, release, session);
+  const s = record.summary;
+  const count = s.rounds_finished, going = s.rounds_in_progress, left = s.rounds_left_early;
+  $('session').hidden = record.rounds.length === 0;
   $('session-summary').textContent =
-    `${count} finished round${count === 1 ? '' : 's'}, score ${points}/${total}.` +
+    `${count} finished round${count === 1 ? '' : 's'}, score ${s.correct_in_finished_rounds}/${s.questions_in_finished_rounds}.` +
     (going ? ` ${going} historical round${going === 1 ? '' : 's'} in progress.` : '') +
     (left ? ` ${left} round${left === 1 ? '' : 's'} left early (not scored, but kept in the coaching report and download).` : '');
   $('session-confirm').hidden = true;
