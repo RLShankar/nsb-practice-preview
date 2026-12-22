@@ -135,19 +135,28 @@ function writeStore(data) {
 }
 
 // Save the round being played or reviewed. Every change counts up save_seq, so the latest export of a play wins.
-// A save goes ahead only over this play's own earlier save. If another tab or window cleared, restarted or moved
-// this round on, nothing is written, so an old tab can never bring back cleared answers; the player is told instead.
+// A save goes ahead only over exactly the revision this copy last stored (or over nothing, if it never stored one).
+// Otherwise another tab or window changed, cleared or restarted the saved play, and nothing is written, so a stale
+// copy can never overwrite or bring back anything. After a failed write or such a conflict, a copy that was stored
+// before splits off as its own play (forkRound) and stops saving; the player is told, and every answer stays in this
+// session's exports. A copy never stored keeps trying, since no other copy of it can exist.
 function saveRound() {
   round.saveSeq++;
-  if (round.saveProblem !== 'conflict') {
+  if (!round.saveStopped) {
     const data = loadStore();
     const stored = data.plays[round.roundId];
-    const ours = stored ? stored.playId === round.playId && stored.saveSeq < round.saveSeq : round.saveSeq === 1;
-    if (!ours) round.saveProblem = 'conflict';
-    else {
+    const ours = stored ? stored.playId === round.playId && stored.saveSeq === round.persistedSeq : round.persistedSeq === 0;
+    if (ours) {
       data.plays[round.roundId] = { ...roundState(round), status: hEntry.status === 'finished' ? 'finished' : 'in_progress' };
       writeStore(data);
-      round.saveProblem = storeOk ? '' : 'storage';
+    }
+    if (ours && storeOk) {
+      round.persistedSeq = round.saveSeq;
+      round.persistedAnswered = answeredCount(round);
+      round.saveProblem = '';
+    } else {
+      round.saveProblem = ours ? 'storage' : 'conflict';
+      if (forkRound(round, newPlayId()) || !ours) round.saveStopped = true;
     }
   }
   showSaveProblem();
@@ -268,6 +277,13 @@ function openHistorical(m, r, status) {
   manifest = m;
   round = r;
   hEntry = played.find(e => e.mode === 'historical_round' && e.round.playId === r.playId);
+  // The copy already in this session is replaced only if all of it was stored; otherwise it splits off and keeps its
+  // own entry, so opening an older saved copy never erases answers from this session's exports.
+  if (hEntry && hEntry.round !== r && hEntry.round.saveSeq !== hEntry.round.persistedSeq) {
+    forkRound(hEntry.round, newPlayId());
+    hEntry.round.saveStopped = true;
+    hEntry = null;
+  }
   if (hEntry) Object.assign(hEntry, { round: r, status });
   else {
     hEntry = { mode: 'historical_round', manifest: m, release: roundsRelease, round: r, status, leftAt: null };
@@ -746,7 +762,13 @@ onTap('next', () => {
 onTap('leave',     () => { $('leave-text').textContent = leaveText(); $('leave-confirm').hidden = false; });
 onTap('leave-no',  () => { $('leave-confirm').hidden = true; });
 onTap('leave-yes', () => {
-  if (mode === 'historical') { changed(); showRounds(); return; }
+  if (mode === 'historical') {
+    // A copy that stopped saving cannot be resumed, so leaving it ends it, as Restart or Clear would.
+    if (round.saveStopped) abandon(round.playId);
+    else changed();
+    showRounds();
+    return;
+  }
   played.push(entryFor(round, true));
   showTopics();
 });

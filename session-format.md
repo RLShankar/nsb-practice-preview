@@ -22,6 +22,11 @@ chooses to save or copy it.
   stays the same for that play. `save_seq` counts up with every change to the play. Across all imported files, keep
   only the copy of each historical `round_id` with the highest `save_seq`, and replace earlier copies. Topic-drill
   rounds are never resumed, so the session rule above covers them.
+- **Split-off copies**: a play is only ever saved over the exact revision it last stored. If a save fails, or another
+  tab or window changed the saved play, a copy that had been stored before stops saving and becomes its own play: a
+  new `round_id`, with `forked_from: { play_id, save_seq }` naming the play and revision it split from. Its attempts
+  that the original already had at that revision have `inherited: true`. Count a split-off copy as a separate play,
+  but skip its inherited attempts so they are not counted twice. Its `save_seq` never competes with the original's.
 - **Repeats**: if a question comes up again within a session, it is a new attempt with a new `attempt_id` and the
   same `question.id`. `earlier_attempts_this_session` lists the earlier ones. Across sessions, match on `question.id`.
 - **Question identity**: `question.id` identifies the official question (year, set, level, round, toss-up or bonus,
@@ -71,6 +76,7 @@ place, are announced during play and are never counted. Confidence marks are cho
 | Field | Meaning |
 |---|---|
 | `play_id` | Same as `round_id` |
+| `forked_from` | `null`, or `{ play_id, save_seq }` for a split-off copy (see "Split-off copies" above) |
 | `save_seq` | Counts up with every change to this play, including a restart or clear that ends it; see "Historical rounds" above. Two exports of one play with the same `save_seq` hold the same data |
 | `content_release` | Version label of the rounds file, e.g. `nsb-rounds-2026-12-21` |
 | `source` | `{ round, title, year, level, round_label }`, e.g. `2015-MS-Rd15`, `2015 Middle School Round 15A`, 2015, `MS`, `15A` (the label printed on the paper) |
@@ -92,6 +98,7 @@ place, are announced during play and are never counted. Confidence marks are cho
 | `answered_at` | ISO 8601 (UTC) of the latest verdict, or `null` if skipped |
 | `classified_during` | `play` (topic drill), `review` (historical round, chosen after the round), or `null` when there is no mark |
 | `earlier_attempts_this_session` | `attempt_id`s of earlier attempts at the same question in this session |
+| `inherited` | Historical round only: `true` for an attempt a split-off copy shares with the play it split from (skip it when counting); otherwise `false` |
 | `role`, `number` | Historical round only: `tossup` or `bonus`, and the original question number |
 | `tossup_left_out` | Historical round only: for a bonus, `true` if its toss-up was left out (the bonus stands on its own); `null` for a toss-up |
 

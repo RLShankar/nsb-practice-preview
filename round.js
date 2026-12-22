@@ -256,7 +256,20 @@ function historicalQuestions(manifest) {
 
 function newHistoricalRound(manifest, playId, now = new Date()) {
   const round = newRound(historicalQuestions(manifest).questions, 'Historical', null);
-  return Object.assign(round, { roundId: manifest.id, playId, saveSeq: 0, startedAt: now.toISOString() });
+  return Object.assign(round, { roundId: manifest.id, playId, saveSeq: 0, startedAt: now.toISOString(),
+                                persistedSeq: 0, persistedAnswered: 0, forkedFrom: null, inherited: 0 });
+}
+
+// saveSeq counts every change; persistedSeq is the last revision this device really stored. A copy that can no longer
+// be stored after it was stored once (a failed write, or another tab or window changed the saved play) becomes its own
+// play: a new play ID that records where it split off. Its exports then never outrank the stored play, and the
+// answers it shares with that play are marked `inherited`, so an importer counts them once.
+function forkRound(round, newPlayId) {
+  if (round.persistedSeq === 0 || round.forkedFrom) return false;   // never stored, or already split off
+  round.forkedFrom = { play_id: round.playId, save_seq: round.persistedSeq };
+  round.inherited = round.persistedAnswered;
+  round.playId = newPlayId;
+  return true;
 }
 
 // Toss-ups, bonuses and overall: correct out of answered. Left-out slots are in no denominator.
@@ -294,6 +307,7 @@ function restoreRound(manifest, state) {
   const issues = Array.isArray(state.issues) ? state.issues.map(x => (ISSUES.includes(x) ? x : null)) : [];
   return Object.assign(newRound(questions, 'Historical', null), {
     roundId: manifest.id, playId: state.playId, saveSeq: Number(state.saveSeq) || 0,
+    persistedSeq: Number(state.saveSeq) || 0, persistedAnswered: results.filter(Boolean).length, forkedFrom: null, inherited: 0,
     index: state.index, revealed: state.index < n && !!state.revealed, results, issues,
     startedAt: state.startedAt || null, endedAt: state.endedAt || null, completedOn: state.completedOn || null });
 }
@@ -499,6 +513,7 @@ function historicalRecord(e, sequence, earlier, now) {
     attempts.push({
       attempt_id: attemptId,
       position: i + 1,
+      inherited: i < (round.inherited || 0),
       role: base.role,
       number: slot.number,
       tossup_left_out: q.role === 'BN' ? q.tossupOmitted : null,
@@ -547,6 +562,7 @@ function historicalRecord(e, sequence, earlier, now) {
     score: { correct: split.overall.correct, attempted: attempts.length },
     play_id: round.playId,
     save_seq: round.saveSeq || 0,
+    forked_from: round.forkedFrom || null,
     content_release: e.release || 'unlabeled',
     source: { round: manifest.id, title: roundTitle(manifest), year: manifest.year, level: manifest.level,
               round_label: manifest.round },
@@ -627,6 +643,8 @@ function historicalCoaching(out, r, count) {
     `Date ${r.local_date} · Toss-ups ${tally(r.scores.tossup)} · Bonuses ${tally(r.scores.bonus)} · Overall ${tally(r.scores.overall)}`,
     `Printed: ${r.printed.tossups} toss-ups and ${r.printed.bonuses} bonuses · playable ${r.size} · left out ${r.left_out}` +
       (r.not_reached ? ` · not reached ${r.not_reached}` : ''),
+    ...(r.forked_from ? [`Split-off copy of ${r.forked_from.play_id} (from its save ${r.forked_from.save_seq}): a save failed or ` +
+      'another tab changed the saved round. Answers marked "shared" are also in that copy; count them once.'] : []),
     ...(leftOut.length ? [`Left out in screening (not counted): ${named(leftOut)}`] : []),
     ...(notReached.length ? [`Not reached: ${notReached.length} question${notReached.length === 1 ? '' : 's'}, ` +
       `from ${named(notReached.slice(0, 1))} to the end of the round`] : []),
@@ -635,6 +653,7 @@ function historicalCoaching(out, r, count) {
     const q = a.question;
     out.push('',
       `${a.role === 'tossup' ? 'Toss-up' : 'Bonus'} ${a.number} (question ${a.position} of ${r.size}) · Attempt ${a.attempt_id} · ID ${q.id}` +
+        (a.inherited ? ` · shared with ${r.forked_from.play_id}` : '') +
         (a.earlier_attempts_this_session.length ? ` · Seen earlier: ${a.earlier_attempts_this_session.join(', ')}` : ''),
       ...(a.tossup_left_out ? ['(Its toss-up was left out in screening; this bonus stands on its own.)'] : []),
       `Subject: ${q.subject} (${LEVEL_LABEL[q.level] || q.level})`,
