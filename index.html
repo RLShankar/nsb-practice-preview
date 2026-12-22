@@ -20,9 +20,10 @@
       <h1 tabindex="-1">Pick a subject</h1>
       <p class="lead">Five questions from National Science Bowl rounds. Play solo, or have a coach read aloud.</p>
       <div id="subject-list"></div>
-      <p class="note">Earth Science, Physics and Earth &amp; Space questions are official, screened by computer and AI, but not
-        checked one by one by a person. If one looks wrong, use “Report a problem” after its answer shows.</p>
-      <p id="subject-session" class="note" hidden></p>
+      <p class="note">Earth Science, Physics and Earth &amp; Space questions are official and were screened by computer (some
+        also by AI), but not checked one by one by a person. If one looks wrong, use “Report a problem” after its answer
+        shows.</p>
+      <div id="subjects-session"></div>
     </section>
 
     <!-- Choose a topic -->
@@ -39,6 +40,7 @@
           <button id="target-up" type="button" aria-label="Raise target">+</button>
         </div>
       </div>
+      <div id="topics-session"></div>
       <div id="session" class="session" hidden>
         <h2>This session</h2>
         <p id="session-summary" class="note"></p>
@@ -80,7 +82,8 @@
         <button id="leave" class="link" type="button">Leave round</button>
       </div>
       <div id="leave-confirm" class="confirm" hidden>
-        <span>Leave this round? Its score will be lost.</span>
+        <span>Leave this round? It will not count in the score, but the questions answered so far stay in this
+          session's coaching report and download until you tap New session.</span>
         <div class="row">
           <button id="leave-yes" class="btn" type="button">Leave</button>
           <button id="leave-no" class="btn" type="button">Keep playing</button>

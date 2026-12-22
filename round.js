@@ -236,15 +236,23 @@ const CHECK_TEXT = {
 };
 
 // Where an official question came from, read from its ID: "2016-MS-Rd16-BN-8", "2019-Set13-HS-Rd4-BN-11".
+// Some IDs carry an archive number instead of the round printed on the paper. `round` keeps the number in the ID;
+// `round_name` is the round as printed.
+const ROUND_NAMES = {
+  '2019-MS-102': 'Round Robin 2', '2019-MS-105': 'Round Robin 5',
+  '2019-MS-151': 'Double Elimination 1', '2019-MS-153': 'Double Elimination 3',
+};
+
 function sourceFromId(id) {
   const m = /^(\d{4})-(?:(Set\d+)-)?(HS|MS)-Rd(\w+)-(TU|BN)-(\d+)$/.exec(id);
   if (!m) return null;
   return { year: Number(m[1]), set: m[2] || null, level: m[3], round: m[4],
+           round_name: ROUND_NAMES[`${m[1]}-${m[3]}-${m[4]}`] || `Round ${m[4]}`,
            role: m[5] === 'TU' ? 'Toss-up' : 'Bonus', number: Number(m[6]) };
 }
 
 const sourceText = s => s
-  ? `NSB ${s.year} ${LEVEL_LABEL[s.level]}${s.set ? ` ${s.set}` : ''}, Round ${s.round}, ${s.role} ${s.number}`
+  ? `NSB ${s.year} ${LEVEL_LABEL[s.level]}${s.set ? ` ${s.set}` : ''}, ${s.round_name}, ${s.role} ${s.number}`
   : 'not recorded';
 
 // A short fingerprint of the question's wording, options and answer (FNV-1a, 32 bits, over the UTF-16 code units
@@ -316,7 +324,9 @@ function sessionRecord(entries, release, session, now = new Date()) {
       size: e.round.questions.length,
       started_at: e.round.startedAt || null,
       ended_at: e.left ? (e.leftAt || null) : (e.round.endedAt || null),
-      local_date: e.round.completedOn || localDate(now),
+      // The day the round finished, or the player left, or (if neither was recorded) started. Never the export day.
+      local_date: e.round.completedOn || e.leftOn ||
+        (e.round.startedAt ? localDate(new Date(e.round.startedAt)) : localDate(now)),
       score: { correct, attempted: attempts.length },
       attempts,
     };

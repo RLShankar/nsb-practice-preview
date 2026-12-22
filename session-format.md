@@ -51,7 +51,7 @@ chooses to save or copy it.
 | `target` | The score the player aimed for |
 | `size` | Questions in the round |
 | `started_at`, `ended_at` | ISO 8601 (UTC). `ended_at` is when the last question finished or the player left |
-| `local_date` | The player's local date, YYYY-MM-DD |
+| `local_date` | The player's local date, YYYY-MM-DD: the day the round finished or the player left it. It does not change when the session is exported again later |
 | `score` | `{ correct, attempted }`. `attempted` counts questions shown, including passes and the skipped one |
 | `attempts` | One per question shown, in order. Questions never shown in a round left early are not listed |
 
@@ -81,5 +81,5 @@ chooses to save or copy it.
 | `topics` | `[{ id, name }]`, one or two. Two means the question fits both |
 | `difficulty` | `easy`, `intermediate` or `hard`, or `null` |
 | `difficulty_basis` | `curated` (Space set) or `estimated` (from question type; approximate) |
-| `source` | `{ year, set, level, round, role, number }`, read from the ID. `role` is `Toss-up` or `Bonus`; `round` may contain letters, e.g. `15A` |
+| `source` | `{ year, set, level, round, round_name, role, number }`, read from the ID. `round` is the round as written in the ID. `round_name` is the round as printed on the paper: usually `Round <round>`, but some IDs carry an archive number instead, e.g. 2019 MS `151` is `Double Elimination 1` and `102` is `Round Robin 2`. `role` is `Toss-up` or `Bonus` |
 | `text`, `options`, `answer` | As shown to the player. `options` is `{ "W": …, "X": …, "Y": …, "Z": … }` or `null`. `answer` is the official answer, including any accepted alternatives |

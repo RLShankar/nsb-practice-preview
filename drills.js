@@ -33,6 +33,7 @@ const entryFor = (r, left) => ({
   topicName: topic.name, topicId: topic.id, subject: subjectTag(subject), level: subject.level, mode: 'topic_drill',
   topicNames: Object.fromEntries(subject.topics.map(t => [t.id, t.name])), round: r, left,
   leftAt: left ? new Date().toISOString() : null,
+  leftOn: left ? localDate(new Date()) : null,   // the local date when the player left, kept for every later export
 });
 
 function el(tag, className, text) {
@@ -108,10 +109,9 @@ function showSubjects() {
     return wrap;
   }).filter(Boolean);
   $('subject-list').replaceChildren(...groups);
-  const count = finished.length;
-  $('subject-session').hidden = count === 0;
-  $('subject-session').textContent =
-    `${count} finished round${count === 1 ? '' : 's'} this session. Copy or clear them from any topic list.`;
+  // Every round kept this session, finished or left early, so a new learner on a shared device sees it and can clear it.
+  $('subjects-session').append($('session'));
+  showSession();
   showScreen('subjects');
 }
 
@@ -119,6 +119,7 @@ function showSubjects() {
 
 function showTopics() {
   round = null;
+  $('topics-session').append($('session'));
   $('subject-label').textContent = `${LEVEL_NAME[subject.level]} · ${subject.name}`;
   $('topic-list').replaceChildren(...topics.map(t => {
     const button = el('button', 'topic');
@@ -145,7 +146,7 @@ function showSession() {
   const total  = finished.reduce((sum, f) => sum + f.round.questions.length, 0);
   $('session-summary').textContent =
     `${count} finished round${count === 1 ? '' : 's'}, score ${points}/${total}.` +
-    (left ? ` ${left} round${left === 1 ? '' : 's'} left early (in the coaching report only).` : '');
+    (left ? ` ${left} round${left === 1 ? '' : 's'} left early (not scored, but kept in the coaching report and download).` : '');
   $('session-confirm').hidden = true;
   $('session-note').textContent = '';
   $('session-text').hidden = true;
@@ -413,7 +414,7 @@ function download(noteId) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   copyTurn++;
-  $(noteId).textContent = `Saved ${link.download}.`;
+  $(noteId).textContent = `Download started: ${link.download}`;
 }
 
 const roundText    = () => resultsText(topic.name, round, round.target, release, subjectTag(subject));
