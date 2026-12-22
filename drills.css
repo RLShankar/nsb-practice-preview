@@ -128,3 +128,4 @@ textarea { width: 100%; font: 1rem/1.5 ui-monospace, Menlo, monospace; padding: 
 .gapline { color: var(--text-2); border-style: dashed; font-size: .9rem; }
 #screen-hresults .row { margin-top: .75rem; }
 .review-options { list-style: none; margin: .4rem 0 0 .25rem; font-size: .95rem; color: var(--text-2); }
+.savewarn { font-size: .9rem; font-weight: 600; color: var(--wrong); background: var(--wrong-bg); border: 1.5px solid var(--wrong); border-radius: 8px; padding: .5rem .75rem; margin-bottom: .75rem; }

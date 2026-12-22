@@ -273,8 +273,8 @@ const answeredCount = round => round.results.filter(Boolean).length;
 
 // What is kept on this device between visits. No names or personal details.
 function roundState(round, now = new Date()) {
-  return { v: 1, roundId: round.roundId, playId: round.playId, saveSeq: round.saveSeq,
-           ids: round.questions.map(q => q.id), index: round.index, revealed: round.revealed,
+  return { v: 2, roundId: round.roundId, playId: round.playId, saveSeq: round.saveSeq,
+           ids: round.questions.map(q => q.id), content: roundFingerprint(round.questions), index: round.index, revealed: round.revealed,
            results: round.results, issues: round.issues || [], startedAt: round.startedAt,
            endedAt: round.endedAt, completedOn: round.completedOn, savedAt: now.toISOString() };
 }
@@ -282,8 +282,9 @@ function roundState(round, now = new Date()) {
 // A saved round, or null if it does not match this round's questions (for example after a content update).
 function restoreRound(manifest, state) {
   const { questions } = historicalQuestions(manifest);
-  if (!state || state.v !== 1 || state.roundId !== manifest.id || typeof state.playId !== 'string') return null;
+  if (!state || state.v !== 2 || state.roundId !== manifest.id || typeof state.playId !== 'string') return null;
   if (!Array.isArray(state.ids) || state.ids.join() !== questions.map(q => q.id).join()) return null;
+  if (state.content !== roundFingerprint(questions)) return null;   // same IDs but changed wording or key
   const n = questions.length;
   const results = Array.isArray(state.results) ? state.results : null;
   if (!results || !Number.isInteger(state.index) || state.index < 0 || state.index > n || results.length > n) return null;
@@ -369,12 +370,16 @@ const sourceText = s => s
 
 // A short fingerprint of the question's wording, options and answer (FNV-1a, 32 bits, over the UTF-16 code units
 // of JSON.stringify([question, options, answer])). Lets an importer notice if a question's text ever changes.
-function contentHash(q) {
-  const text = JSON.stringify([q.question, q.options || null, q.answer]);
+function fnv1a32(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return `fnv1a32:${h.toString(16).padStart(8, '0')}`;
 }
+const contentHash = q => fnv1a32(JSON.stringify([q.question, q.options || null, q.answer]));
+
+// One fingerprint for a whole round: every playable question's ID and content hash, in order. Saved progress is
+// restored only onto exactly the same content, so a recorded verdict can never sit beside a changed answer key.
+const roundFingerprint = questions => fnv1a32(questions.map(q => `${q.id}=${contentHash(q)}`).join('|'));
 
 // A random session ID, e.g. "S20261221-4f9a0c1d". `randomHex` gives eight hex digits.
 const sessionIdFor = (now, randomHex) => `S${localDate(now).replace(/-/g, '')}-${randomHex}`;
@@ -384,13 +389,15 @@ const sessionIdFor = (now, randomHex) => `S${localDate(now).replace(/-/g, '')}-$
 //   topic drill:      { topicName, topicId, subject, level, mode, topicNames, round, left, leftAt }
 //   historical round: { mode: 'historical_round', manifest, release, round, status, leftAt }
 //     status: 'in_progress' (saved, can be resumed), 'finished' or 'left_early' (restarted or cleared)
-// A historical round with nothing answered yet is left out.
+// A historical round with nothing answered is left out while it can still be resumed. Once restarted or cleared it is
+// listed, with the question that was on screen as skipped.
+// A topic-drill round's ID is given when it starts (round.roundId), so it never depends on which rounds are listed.
 function sessionRecord(entries, release, session, now = new Date()) {
   const earlier = new Map();   // question ID -> attempt IDs so far in this session
-  const kept = entries.filter(e => e.mode !== 'historical_round' || e.status === 'finished' || answeredCount(e.round) > 0);
+  const kept = entries.filter(e => e.mode !== 'historical_round' || e.status !== 'in_progress' || answeredCount(e.round) > 0);
   const rounds = kept.map((e, r) => {
     if (e.mode === 'historical_round') return historicalRecord(e, r + 1, earlier, now);
-    const roundId = `${session.id}-R${r + 1}`;
+    const roundId = e.round.roundId || `${session.id}-R${r + 1}`;
     const reached = e.left ? Math.min(e.round.index + 1, e.round.questions.length) : e.round.questions.length;
     const attempts = e.round.questions.slice(0, reached).map((q, i) => {
       const result = e.round.results[i];

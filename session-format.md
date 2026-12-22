@@ -13,7 +13,8 @@ chooses to save or copy it.
   copy or download. Keep only the export with the highest `export_seq` for a `session_id`, and replace earlier ones
   instead of adding them.
 - **Attempts**: `attempt_id` is unique and stable across re-exports. It is the key for an attempt. In a topic drill it
-  is `<session>-R<round>-Q<position>`. In a historical round it is `<play>-TU<n>` or `<play>-BN<n>` (see below).
+  is `<session>-R<n>-Q<position>`, where `R<n>` is given when the round starts (the n-th topic drill started in the
+  session) and never changes. In a historical round it is `<play>-TU<n>` or `<play>-BN<n>` (see below).
   Fields of an attempt may be filled in later, such as a confidence mark chosen in the review after a historical round.
   The later export replaces the earlier one.
 - **Historical rounds**: a historical round is saved in the browser and can be resumed after a reload, so the same
@@ -41,14 +42,14 @@ chooses to save or copy it.
 | `session_started_at`, `exported_at` | ISO 8601 timestamps (UTC) |
 | `export_seq` | 1, 2, 3, … for successive exports of this session |
 | `summary` | Totals: `rounds_finished`, `rounds_left_early`, `rounds_in_progress` (historical rounds saved but not finished), `correct_in_finished_rounds`, `questions_in_finished_rounds`, `question_issues` |
-| `rounds` | Every round in the order played: finished, left early, or (historical rounds only) in progress. A historical round with nothing answered yet is not listed |
+| `rounds` | Every round in the order played: finished, left early, or (historical rounds only) in progress. A historical round with nothing answered is not listed while it can still be resumed; once restarted or cleared it is listed, with the question that was on screen as `skipped` |
 
 ## Round
 
 | Field | Meaning |
 |---|---|
-| `round_id` | Topic drill: `<session>-R<n>`. Historical round: the play ID (see above) |
-| `sequence` | 1, 2, 3, … |
+| `round_id` | Topic drill: `<session>-R<n>`, given when the round starts; it does not depend on which other rounds an export lists. Historical round: the play ID (see above) |
+| `sequence` | 1, 2, 3, …: position in this export only. Not an identifier; use `round_id` |
 | `mode` | `topic_drill` or `historical_round` |
 | `status` | `finished` or `left_early`; historical rounds also `in_progress` (saved, can be resumed). A historical round is `left_early` when the player restarted or cleared it. Scores of rounds left early do not count in the app's session score |
 | `subject` | Level and subject, e.g. `MS Physics`. `null` for a historical round (each question has its own subject) |
@@ -70,7 +71,7 @@ place, are announced during play and are never counted. Confidence marks are cho
 | Field | Meaning |
 |---|---|
 | `play_id` | Same as `round_id` |
-| `save_seq` | Counts up with every change to this play; see "Historical rounds" above |
+| `save_seq` | Counts up with every change to this play, including a restart or clear that ends it; see "Historical rounds" above. Two exports of one play with the same `save_seq` hold the same data |
 | `content_release` | Version label of the rounds file, e.g. `nsb-rounds-2026-12-21` |
 | `source` | `{ round, title, year, level, round_label }`, e.g. `2015-MS-Rd15`, `2015 Middle School Round 15A`, 2015, `MS`, `15A` (the label printed on the paper) |
 | `printed` | `{ tossups, bonuses }`: how many the original round had |

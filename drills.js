@@ -36,7 +36,7 @@ function randomHex() {
 }
 function newSessionInfo() {
   const now = new Date();
-  return { id: sessionIdFor(now, randomHex()), startedAt: now.toISOString(), exportSeq: 0 };
+  return { id: sessionIdFor(now, randomHex()), startedAt: now.toISOString(), exportSeq: 0, roundCount: 0 };
 }
 // A random label for one play of a historical round, e.g. "H20261221-4f9a0c1d". It stays the same across reloads.
 const newPlayId = () => sessionIdFor(new Date(), randomHex()).replace(/^S/, 'H');
@@ -124,20 +124,53 @@ function loadStore() {
   } catch { return { plays: {} }; }
 }
 
+// Writes, then reads back to make sure the browser really kept it.
 function writeStore(data) {
   try {
-    if (Object.keys(data.plays).length) localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    const text = Object.keys(data.plays).length ? JSON.stringify(data) : null;
+    if (text) localStorage.setItem(STORE_KEY, text);
     else localStorage.removeItem(STORE_KEY);
-    storeOk = true;
+    storeOk = localStorage.getItem(STORE_KEY) === text;
   } catch { storeOk = false; }
 }
 
-// Save the round being played or reviewed. Every save counts up, so the latest export of a play wins.
+// Save the round being played or reviewed. Every change counts up save_seq, so the latest export of a play wins.
+// A save goes ahead only over this play's own earlier save. If another tab or window cleared, restarted or moved
+// this round on, nothing is written, so an old tab can never bring back cleared answers; the player is told instead.
 function saveRound() {
   round.saveSeq++;
-  const data = loadStore();
-  data.plays[round.roundId] = { ...roundState(round), status: hEntry.status === 'finished' ? 'finished' : 'in_progress' };
-  writeStore(data);
+  if (round.saveProblem !== 'conflict') {
+    const data = loadStore();
+    const stored = data.plays[round.roundId];
+    const ours = stored ? stored.playId === round.playId && stored.saveSeq < round.saveSeq : round.saveSeq === 1;
+    if (!ours) round.saveProblem = 'conflict';
+    else {
+      data.plays[round.roundId] = { ...roundState(round), status: hEntry.status === 'finished' ? 'finished' : 'in_progress' };
+      writeStore(data);
+      round.saveProblem = storeOk ? '' : 'storage';
+    }
+  }
+  showSaveProblem();
+}
+
+const SAVE_PROBLEM = {
+  conflict: 'This round was changed or cleared in another tab or window, so progress here is no longer saved. ' +
+            'Use Copy for coaching or Download if you want to keep it.',
+  storage:  'This browser did not save your progress (private browsing, or storage full). ' +
+            'Use Copy for coaching or Download before leaving if you want to keep it.',
+};
+function showSaveProblem() {
+  const text = mode === 'historical' && round ? SAVE_PROBLEM[round.saveProblem] || '' : '';
+  ['q-save', 'h-save'].forEach(id => { $(id).textContent = text; $(id).hidden = !text; });
+}
+
+// The leave confirmation promises a resume only when the last save really worked.
+function leaveText() {
+  if (mode !== 'historical') return 'Leave this round? It will not count in the score, but the questions answered so far ' +
+    "stay in this session's coaching report and download until you tap New session.";
+  return round.saveProblem ? 'Leave this round? Your latest answers were NOT saved on this device, so it cannot be ' +
+    "resumed from here. They stay in this session's coaching report and download until you tap New session."
+    : 'Leave this round? Your progress is saved on this device. Resume it from the round list.';
 }
 
 // { round, status } saved for this round, or null.
@@ -154,6 +187,7 @@ function abandon(playId) {
       e.status = 'left_early';
       e.leftAt = new Date().toISOString();
       e.leftOn = localDate(new Date());
+      e.round.saveSeq++;          // a changed record gets a new revision, so the two exports never tie
     }
   });
 }
@@ -270,6 +304,7 @@ function showHResults() {
     ? `Left out in screening, not counted: ${leftOut.map(slotName).join(', ')}.` : '';
   $('h-note').textContent = '';
   $('h-text').hidden = true;
+  showSaveProblem();
   showReview();
   showScreen('hresults');
 }
@@ -381,7 +416,9 @@ function showTopics() {
 function showSession() {
   const count = finished.length;
   const started = e => e.mode === 'historical_round' && answeredCount(e.round) > 0;
-  const left = played.filter(e => e.left || (started(e) && e.status === 'left_early')).length;
+  // Exactly the rounds an export lists: every drill round, a historical round once ended (restart or clear), and one in
+  // progress once something is answered. The panel must show whenever an export would hold anything.
+  const left = played.filter(e => e.left || (e.mode === 'historical_round' && e.status === 'left_early')).length;
   const going = played.filter(e => started(e) && e.status === 'in_progress').length;
   $('session').hidden = count + left + going === 0;
   const points = finished.reduce((sum, f) => sum + score(f.round), 0);
@@ -421,7 +458,7 @@ function newSession() {
 function clearResults() {
   ['r-review', 'r-ids', 'q-options', 'q-answer', 'mark-list', 'h-review'].forEach(id => $(id).replaceChildren());
   ['r-score', 'r-target', 'copy-note', 'session-note', 'q-count', 'q-text', 'q-id', 'q-check', 'issue-summary', 'repeat-text',
-   'q-gap', 'q-role', 'h-title', 'h-score', 'h-split', 'h-status', 'h-left-out', 'h-note']
+   'q-gap', 'q-role', 'h-title', 'h-score', 'h-split', 'h-status', 'h-left-out', 'h-note', 'q-save', 'h-save']
     .forEach(id => { $(id).textContent = ''; });
   ['copy-text', 'session-text', 'h-text'].forEach(id => { $(id).value = ''; $(id).hidden = true; });
   $('q-answer').className = 'answer';
@@ -455,6 +492,8 @@ function showRepeatChoice() {
 
 function startRound(questions, type) {
   round = newRound(questions, type, target);
+  // A permanent ID from the start, so later rounds or exports never renumber it.
+  round.roundId = `${session.id}-R${++session.roundCount}`;
   lastIds = questions.map(q => q.id);
   showQuestion();
 }
@@ -476,10 +515,8 @@ function showQuestion() {
   $('q-role').hidden = !hist;
   $('q-role').textContent = hist
     ? `${slotName(q)} · ${q.subject}${q.tossupOmitted ? ' · its toss-up was left out' : ''}` : '';
-  $('leave-text').textContent = hist
-    ? 'Leave this round? Your progress is saved on this device. Resume it from the round list.'
-    : 'Leave this round? It will not count in the score, but the questions answered so far stay in this ' +
-      "session's coaching report and download until you tap New session.";
+  $('leave-text').textContent = leaveText();
+  showSaveProblem();
   $('q-text').textContent = q.question;
   $('q-id').textContent = q.id;
   $('q-check').textContent = CHECK_LABEL[q.check] || '';
@@ -706,7 +743,7 @@ onTap('next', () => {
   else showQuestion();
 });
 
-onTap('leave',     () => { $('leave-confirm').hidden = false; });
+onTap('leave',     () => { $('leave-text').textContent = leaveText(); $('leave-confirm').hidden = false; });
 onTap('leave-no',  () => { $('leave-confirm').hidden = true; });
 onTap('leave-yes', () => {
   if (mode === 'historical') { changed(); showRounds(); return; }
