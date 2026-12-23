@@ -215,7 +215,10 @@ function showRounds() {
   round = null;
   mode = 'drill';
   $('rounds-error').hidden = !roundsFailed;
-  $('round-list').replaceChildren(...manifests.map(roundCard));
+  $('round-list').replaceChildren(...['MS', 'HS'].flatMap(level => {
+    const list = manifests.filter(m => m.level === level);
+    return list.length ? [el('h2', 'level', LEVEL_NAME[level]), ...list.map(roundCard)] : [];
+  }));
   $('rounds-clear').hidden = !manifests.some(m => loadStore().plays[m.id]);
   $('rounds-clear-confirm').hidden = true;
   $('rounds-note').textContent = storeOk ? '' : 'This browser is not saving progress (private browsing?). Finish a round in one go.';
